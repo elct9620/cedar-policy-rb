@@ -4,6 +4,16 @@ RSpec.describe CedarPolicy::Entities do
   subject(:entities) { CedarPolicy::Entities.new }
 
   it { is_expected.to be_none }
+  it { is_expected.to have_attributes(schema: nil) }
+
+  describe "with schema" do
+    let(:schema) { CedarPolicy::Schema.new("entity User;") }
+
+    subject(:entities) { CedarPolicy::Entities.new([], schema: schema) }
+
+    it { is_expected.to have_attributes(schema: schema) }
+    it { expect(entities.as_json).to eq([]) }
+  end
 
   describe "have one entity" do
     let(:uid) { CedarPolicy::EntityUid.new("User", 1) }

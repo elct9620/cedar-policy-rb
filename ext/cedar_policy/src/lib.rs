@@ -12,6 +12,7 @@ mod policy;
 mod policy_set;
 mod request;
 mod response;
+mod schema;
 
 static CEDAR_POLICY: Lazy<RModule> = Lazy::new(|ruby| ruby.define_module("CedarPolicy").unwrap());
 
@@ -30,6 +31,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     response::init(ruby)?;
     policy::init(ruby)?;
     policy_set::init(ruby, &module)?;
+    schema::init(ruby, &module)?;
 
     Ok(())
 }

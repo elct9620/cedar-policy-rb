@@ -6,7 +6,10 @@ module CedarPolicy
     include Enumerable
     include JSONSerializable
 
-    def initialize(entities = [])
+    attr_reader :schema
+
+    def initialize(entities = [], schema: nil)
+      @schema = schema
       @entities = Set.new(entities.map do |entity|
         next entity if entity.is_a?(Entity)
 

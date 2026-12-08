@@ -13,12 +13,12 @@ RSpec.describe "cedar-integration-tests" do
     end
   end
 
-  # The suite expects these checks, but the binding has no schema to run them with.
+  # The suite expects these checks, but the binding has no validator and no request schema yet.
   it "validates policies against the schema (shouldValidate)" do
-    skip "Schema and validator are not supported (#7)"
+    skip "Validator is not supported"
   end
 
   it "validates requests against the schema (validateRequest)" do
-    skip "Schema is not supported (#7)"
+    skip "Request does not take a schema"
   end
 end

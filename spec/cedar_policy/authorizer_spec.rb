@@ -214,6 +214,64 @@ RSpec.describe CedarPolicy::Request do
     end
   end
 
+  describe "with schema" do
+    let(:schema) do
+      CedarPolicy::Schema.new(<<~SCHEMA)
+        entity User { isAdmin?: Bool };
+        entity Image { owner: User };
+        action AdminActions;
+        action view, edit, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
+      SCHEMA
+    end
+    let(:policy) do
+      <<~POLICY
+        permit(principal, action in Action::"AdminActions", resource) when { principal has isAdmin && principal.isAdmin };
+        permit(principal, action == Action::"edit", resource) when { resource.owner == principal };
+      POLICY
+    end
+    let(:owner) { { type: "User", id: "2" } }
+    let(:data) { [{ uid: principal, attrs: { isAdmin: true } }, { uid: resource, attrs: { owner: owner } }] }
+    let(:entities) { CedarPolicy::Entities.new(data, schema: schema) }
+
+    context "when the action is in an action group" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "delete") }
+
+      it { is_expected.to be_truthy }
+
+      context "without schema" do
+        let(:entities) { CedarPolicy::Entities.new(data) }
+
+        it { is_expected.to be_falsy }
+      end
+    end
+
+    context "when an attribute refers to the principal" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "edit") }
+      let(:data) { [{ uid: principal, attrs: {} }, { uid: resource, attrs: { owner: owner } }] }
+      let(:owner) { { type: "User", id: "1" } }
+
+      it { is_expected.to be_truthy }
+
+      context "without schema" do
+        let(:entities) { CedarPolicy::Entities.new(data) }
+
+        it { is_expected.to be_falsy }
+      end
+    end
+
+    context "when the entities do not conform" do
+      let(:owner) { "User::1" }
+
+      it { expect { subject }.to raise_error(ArgumentError, /entity deserialization/) }
+    end
+
+    context "when the schema is not a Schema" do
+      let(:schema) { 1 }
+
+      it { expect { subject }.to raise_error(TypeError, /into CedarPolicy::Schema/) }
+    end
+  end
+
   describe "with policy defined" do
     let(:policy) do
       <<~POLICY

@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+RSpec.describe CedarPolicy::Schema do
+  describe ".new" do
+    subject(:schema) { CedarPolicy::Schema.new(text) }
+
+    let(:text) { "entity User; action view appliesTo { principal: [User], resource: [User] };" }
+
+    it { is_expected.to be_a(CedarPolicy::Schema) }
+
+    context "when the schema is invalid" do
+      let(:text) { "entity" }
+
+      it { expect { schema }.to raise_error(CedarPolicy::ParseError, /error parsing schema/) }
+    end
+
+    context "when the schema is not a String" do
+      let(:text) { 1 }
+
+      it { expect { schema }.to raise_error(TypeError, /into String/) }
+    end
+  end
+
+  describe ".from_json" do
+    subject(:schema) { CedarPolicy::Schema.from_json(json) }
+
+    let(:json) { JSON.generate({ "" => { entityTypes: { User: {} }, actions: {} } }) }
+
+    it { is_expected.to be_a(CedarPolicy::Schema) }
+
+    context "when the JSON is invalid" do
+      let(:json) { "{" }
+
+      it { expect { schema }.to raise_error(CedarPolicy::ParseError) }
+    end
+  end
+end

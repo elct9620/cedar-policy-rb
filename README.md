@@ -89,6 +89,23 @@ entities = CedarPolicy::Entities.new([
 
 Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/`false`, `Array`, `Hash`) or `EntityUid` as an entity reference. Any other value raises `JSON::GeneratorError`, so convert it first, for example a `Set` with `#to_a`.
 
+Give the entities a [schema](https://docs.cedarpolicy.com/schema/schema.html) to read them by their declared types. An attribute declared as an entity then takes `{ type:, id: }`, and the actions of the schema join the entities, so `action in` matches an action group.
+
+```ruby
+schema = CedarPolicy::Schema.new(<<~SCHEMA) # or CedarPolicy::Schema.from_json(json)
+  entity User;
+  entity Image { owner: User };
+  action AdminActions;
+  action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
+SCHEMA
+
+entities = CedarPolicy::Entities.new([
+    { uid: { type: "Image", id: "1" }, attrs: { owner: { type: "User", id: "1" } } }
+], schema: schema)
+```
+
+`Schema.new` and `Schema.from_json` raise `CedarPolicy::ParseError` when the schema is invalid. The authorizer raises `ArgumentError` when the entities do not conform to the schema.
+
 `EntityUid`, `Entity`, `Entities`, and `Context` write the Cedar JSON format by `#as_json` and `#to_json`, as the `json` library and Rails expect.
 
 ```ruby

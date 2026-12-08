@@ -1,4 +1,4 @@
-use crate::{json, CEDAR_POLICY};
+use crate::{json, schema::RSchema, CEDAR_POLICY};
 use cedar_policy::Entities;
 use magnus::{
     value::{Lazy, ReprValue},
@@ -24,11 +24,13 @@ impl TryConvert for EntitiesWrapper {
         let handle = Ruby::get_with(value);
         match value.respond_to("to_ary", false) {
             Ok(true) => {
+                let schema = schema_of(&handle, value)?;
                 let value: Value = value.funcall_public("to_ary", ())?;
                 let json = json::dump(&handle, value)?;
-                Ok(Self(Entities::from_json_str(&json, None).map_err(|e| {
-                    Error::new(handle.exception_arg_error(), e.to_string())
-                })?))
+                Ok(Self(
+                    Entities::from_json_str(&json, schema.map(Into::into))
+                        .map_err(|e| Error::new(handle.exception_arg_error(), e.to_string()))?,
+                ))
             }
             Err(e) => Err(Error::new(handle.exception_arg_error(), e.to_string())),
             _ => Err(Error::new(
@@ -39,6 +41,15 @@ impl TryConvert for EntitiesWrapper {
             ))?,
         }
     }
+}
+
+/// Only an `Entities` carries a schema; an Array of entities parses without one.
+fn schema_of(ruby: &Ruby, value: Value) -> Result<Option<&'static RSchema>, Error> {
+    if !value.is_kind_of(ruby.get_inner(&ENTITIES)) {
+        return Ok(None);
+    }
+
+    TryConvert::try_convert(value.funcall_public::<_, _, Value>("schema", ())?)
 }
 
 pub fn init(ruby: &Ruby) -> Result<(), Error> {

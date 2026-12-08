@@ -37,6 +37,39 @@ RSpec.describe CedarPolicy::PolicySet do
     end
   end
 
+  describe ".from_json" do
+    subject { CedarPolicy::PolicySet.from_json(policy_json) }
+
+    context "when the policy JSON is invalid" do
+      let(:policy_json) { "{}" }
+
+      it "raises an error" do
+        expect { subject }.to raise_error(CedarPolicy::ParseError)
+      end
+    end
+
+    context "when the policy JSON is valid" do
+      let(:policy_json) do
+        JSON.generate(
+          staticPolicies: {
+            TestPolicy: {
+              effect: "permit",
+              principal: { op: "All" },
+              action: { op: "All" },
+              resource: { op: "All" },
+              conditions: []
+            }
+          },
+          templates: {},
+          templateLinks: []
+        )
+      end
+
+      it { is_expected.not_to be_empty }
+      it { expect(subject.policy_ids).to eq(["TestPolicy"]) }
+    end
+  end
+
   describe "#policy_ids" do
     context "when the policy set is empty" do
       subject { CedarPolicy::PolicySet.new }

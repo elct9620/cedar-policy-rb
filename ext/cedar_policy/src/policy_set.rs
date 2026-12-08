@@ -20,6 +20,12 @@ impl RPolicySet {
         }
     }
 
+    fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
+        PolicySet::from_json_str(json)
+            .map(Self)
+            .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+    }
+
     fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -55,6 +61,7 @@ impl FromStr for RPolicySet {
 pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     let class = module.define_class("PolicySet", ruby.class_object())?;
     class.define_singleton_method("new", function!(RPolicySet::new, -1))?;
+    class.define_singleton_method("from_json", function!(RPolicySet::from_json, 1))?;
     class.define_method("empty?", method!(RPolicySet::is_empty, 0))?;
     class.define_method("policy_ids", method!(RPolicySet::policy_ids, 0))?;
 

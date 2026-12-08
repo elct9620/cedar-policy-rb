@@ -2,12 +2,6 @@
 # Each group names the missing capability; its requests run as pending.
 # Run `rake integration:failure_list` to drop requests that pass and to add
 # new failures to "untriaged". Move each new failure to its cause.
-json_policy:
-  reason: Policies in the JSON format are not supported
-  requests:
-    tests/example_use_cases/2a_json_policy.json:
-    - alice should be able to view the photo (json policy format)
-    - bob should not be allowed to view the photo (json policy format)
 schema:
   reason: Schema is not supported (#7); entity references in the data stay plain records
     without it

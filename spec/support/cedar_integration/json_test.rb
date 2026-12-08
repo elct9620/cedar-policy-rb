@@ -17,12 +17,19 @@ module CedarIntegration
 
     def policies_and_entities
       @policies_and_entities ||= [
-        CedarPolicy::PolicySet.new(read("policies")),
+        policy_set,
         CedarPolicy::Entities.new(CedarIntegration.symbolize(JSON.parse(read("entities"))))
       ]
     end
 
     private
+
+    # Upstream reads "policyFormat" as Cedar text unless it says "json".
+    def policy_set
+      return CedarPolicy::PolicySet.from_json(read("policies")) if @json["policyFormat"] == "json"
+
+      CedarPolicy::PolicySet.new(read("policies"))
+    end
 
     def read(key) = @source.read(@json[key])
   end

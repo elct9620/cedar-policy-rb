@@ -33,6 +33,14 @@ policy = <<~POLICY
 policy_set = CedarPolicy::PolicySet.new(policy)
 ```
 
+Or parse the policies from the [JSON policy format](https://docs.cedarpolicy.com/policies/json-format.html):
+
+```ruby
+policy_set = CedarPolicy::PolicySet.from_json(File.read("policies.json"))
+```
+
+Both raise `CedarPolicy::ParseError` when the policies are invalid.
+
 > Currently, the single policy is not supported.
 
 ### Request

@@ -28,7 +28,8 @@ module CedarIntegration
 
     def build_request
       uids = json.values_at("principal", "action", "resource").map { |uid| CedarPolicy::EntityUid.new(uid["type"], uid["id"]) }
-      CedarPolicy::Request.new(*uids, CedarPolicy::Context.new(CedarIntegration.symbolize(json["context"])))
+      context = CedarPolicy::Context.new(CedarIntegration.symbolize(json["context"]))
+      CedarPolicy::Request.new(*uids, context, schema: test.schema)
     end
   end
 end

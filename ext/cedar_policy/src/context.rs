@@ -1,5 +1,5 @@
 use crate::{error::CONTEXT_ERROR, json, CEDAR_POLICY};
-use cedar_policy::Context;
+use cedar_policy::{Context, EntityUid, Schema};
 use magnus::{
     value::{Lazy, ReprValue},
     Error, Module, RClass, Ruby, TryConvert, Value,
@@ -11,13 +11,8 @@ static CONTEXT: Lazy<RClass> = Lazy::new(|ruby| {
         .unwrap()
 });
 
-pub struct ContextWrapper(Context);
-
-impl From<ContextWrapper> for Context {
-    fn from(value: ContextWrapper) -> Self {
-        value.0
-    }
-}
+/// A Ruby context written as the JSON Cedar reads; `parse` turns it into a Cedar context.
+pub struct ContextWrapper(String);
 
 impl TryConvert for ContextWrapper {
     fn try_convert(value: Value) -> Result<Self, Error> {
@@ -25,19 +20,29 @@ impl TryConvert for ContextWrapper {
         match value.respond_to("to_hash", false) {
             Ok(true) => {
                 let value: Value = value.funcall_public("to_hash", ())?;
-                let json = json::dump(&handle, value)?;
-                Ok(Self(Context::from_json_str(&json, None).map_err(|e| {
-                    Error::new(handle.get_inner(&CONTEXT_ERROR), e.to_string())
-                })?))
+                json::dump(&handle, value).map(Self)
             }
             Err(e) => Err(e),
-            _ => Err(Error::new(
+            Ok(false) => Err(Error::new(
                 handle.exception_arg_error(),
                 format!("no implicit conversion of {} into Context", unsafe {
                     value.classname()
                 }),
-            ))?,
+            )),
         }
+    }
+}
+
+impl ContextWrapper {
+    /// With a schema and the request's action, Cedar reads each attribute by the type the
+    /// action declares for its context.
+    pub fn parse(
+        self,
+        ruby: &Ruby,
+        schema: Option<(&Schema, &EntityUid)>,
+    ) -> Result<Context, Error> {
+        Context::from_json_str(&self.0, schema)
+            .map_err(|e| Error::new(ruby.get_inner(&CONTEXT_ERROR), e.to_string()))
     }
 }
 

@@ -44,6 +44,21 @@ Both raise `CedarPolicy::ParseError` when the policies are invalid.
 
 > Currently, the single policy is not supported.
 
+### Schema
+
+A [schema](https://docs.cedarpolicy.com/schema/schema.html) declares the entity types and actions. Pass it to `Request` and `Entities` to read their data by the declared types; the authorizer does not take it.
+
+```ruby
+schema = CedarPolicy::Schema.new(<<~SCHEMA) # or CedarPolicy::Schema.from_json(json)
+  entity User;
+  entity Image { owner: User };
+  action AdminActions;
+  action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
+SCHEMA
+```
+
+Both raise `CedarPolicy::ParseError` when the schema is invalid.
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.
@@ -65,6 +80,12 @@ Create a `Request` object with the principal, action, resource, and context.
 
 ```ruby
 request = CedarPolicy::Request.new(principal, action, resource, ctx)
+```
+
+With a `Schema`, Cedar reads the context by the type the action declares and checks the request against the schema. It raises `CedarPolicy::RequestValidationError` when the request does not conform, and `CedarPolicy::ContextError` when Cedar cannot read the context, such as for an action the schema does not declare.
+
+```ruby
+request = CedarPolicy::Request.new(principal, action, resource, ctx, schema: schema)
 ```
 
 ### Entities
@@ -89,22 +110,13 @@ entities = CedarPolicy::Entities.new([
 
 Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/`false`, `Array`, `Hash`) or `EntityUid` as an entity reference. Any other value raises `JSON::GeneratorError`, so convert it first, for example a `Set` with `#to_a`.
 
-Give the entities a [schema](https://docs.cedarpolicy.com/schema/schema.html) to read them by their declared types. An attribute declared as an entity then takes `{ type:, id: }`, and the actions of the schema join the entities, so `action in` matches an action group.
+With a `Schema`, Cedar reads the entities by their declared types: an attribute declared as an entity takes `{ type:, id: }`, and the actions of the schema join the entities, so `action in` matches an action group. The authorizer raises `CedarPolicy::EntitiesError` when the entities do not conform to the schema.
 
 ```ruby
-schema = CedarPolicy::Schema.new(<<~SCHEMA) # or CedarPolicy::Schema.from_json(json)
-  entity User;
-  entity Image { owner: User };
-  action AdminActions;
-  action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
-SCHEMA
-
 entities = CedarPolicy::Entities.new([
     { uid: { type: "Image", id: "1" }, attrs: { owner: { type: "User", id: "1" } } }
 ], schema: schema)
 ```
-
-`Schema.new` and `Schema.from_json` raise `CedarPolicy::ParseError` when the schema is invalid. The authorizer raises `CedarPolicy::EntitiesError` when the entities do not conform to the schema.
 
 `EntityUid`, `Entity`, `Entities`, and `Context` write the Cedar JSON format by `#as_json` and `#to_json`, as the `json` library and Rails expect.
 
@@ -152,13 +164,17 @@ policy.annotations # => {"id" => "AdminCanView"}
 
 > The `#[]` method, also named `#policy`, returns `nil` when the policy is not found.
 
+### Errors
+
+Every error Cedar reports inherits `CedarPolicy::Error`. `ParseError`, `EntitiesError`, `ContextError`, and `RequestValidationError` are raised; an `AuthorizationError` is not raised but returned in `Diagnostics#errors`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+
 ## Roadmap
 
 * [ ] Add DSL to improve developer experience
 * [ ] Add batch authorization support
 * [x] Diagnostics return with response
 * [ ] Validator support
-* [ ] Schema support
+* [x] Schema support
 
 ## Development
 

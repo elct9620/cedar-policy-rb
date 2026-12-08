@@ -11,7 +11,7 @@ It gives Ruby applications the capability of policy as code.
 |---|---|
 | Behavior | Follow upstream Cedar semantics; check the `cedar-policy` crate source in `~/.cargo/registry` |
 | Binding | Opaque objects use `#[magnus::wrap]` as `RXxx`; value objects use `XxxWrapper` into a `lib/` class; Ruby values reach Rust as JSON by `#as_json` through `JSONSerializable` |
-| Errors | Use the upstream `to_string` as the message; evaluation errors go to `Diagnostics#errors`, not raised |
+| Errors | Cedar failures inherit `CedarPolicy::Error`, named after the upstream type, with its `to_string`; Ruby errors only for inputs that cannot convert; evaluation errors go to `Diagnostics#errors` |
 | Testing | Run `rake compile` after a Rust change; specs load the compiled extension |
 | Commits | Commit on `main`, no pull requests; push only with user approval |
 

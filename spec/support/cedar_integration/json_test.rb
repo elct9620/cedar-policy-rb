@@ -15,6 +15,15 @@ module CedarIntegration
       @json["requests"].map { |request| JsonRequest.new(self, request) }
     end
 
+    # Upstream reads "schemaFormat" as Cedar schema text unless it says "json".
+    def schema
+      @schema ||= if @json["schemaFormat"] == "json"
+                    CedarPolicy::Schema.from_json(read("schema"))
+                  else
+                    CedarPolicy::Schema.new(read("schema"))
+                  end
+    end
+
     def policies_and_entities
       @policies_and_entities ||= [
         policy_set,
@@ -29,13 +38,6 @@ module CedarIntegration
       return CedarPolicy::PolicySet.from_json(read("policies")) if @json["policyFormat"] == "json"
 
       CedarPolicy::PolicySet.new(read("policies"))
-    end
-
-    # Upstream reads "schemaFormat" as Cedar schema text unless it says "json".
-    def schema
-      return CedarPolicy::Schema.from_json(read("schema")) if @json["schemaFormat"] == "json"
-
-      CedarPolicy::Schema.new(read("schema"))
     end
 
     def read(key) = @source.read(@json[key])

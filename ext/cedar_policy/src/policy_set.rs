@@ -25,10 +25,12 @@ impl RPolicySet {
     }
 
     fn policy_ids(&self) -> Vec<String> {
-        self.0.policies()
+        self.0
+            .policies()
             .map(|policy| {
                 // Try to get the @id annotation first, fall back to auto-generated ID
-                policy.annotation("id")
+                policy
+                    .annotation("id")
                     .map(|s| s.to_string())
                     .unwrap_or_else(|| policy.id().to_string())
             })

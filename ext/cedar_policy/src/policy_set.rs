@@ -1,9 +1,9 @@
 use std::str::FromStr;
 
-use cedar_policy::{ParseErrors, PolicySet};
+use cedar_policy::{ParseErrors, PolicyId, PolicySet};
 use magnus::{function, method, scan_args::scan_args, Error, Module, Object, RModule, Ruby, Value};
 
-use crate::error::PARSE_ERROR;
+use crate::{error::PARSE_ERROR, policy::RPolicy};
 
 #[magnus::wrap(class = "CedarPolicy::PolicySet")]
 pub struct RPolicySet(PolicySet);
@@ -42,6 +42,10 @@ impl RPolicySet {
             })
             .collect()
     }
+
+    fn policy(&self, id: String) -> Option<RPolicy> {
+        self.0.policy(&PolicyId::new(id)).map(RPolicy::from)
+    }
 }
 
 impl From<&RPolicySet> for PolicySet {
@@ -64,6 +68,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("from_json", function!(RPolicySet::from_json, 1))?;
     class.define_method("empty?", method!(RPolicySet::is_empty, 0))?;
     class.define_method("policy_ids", method!(RPolicySet::policy_ids, 0))?;
+    class.define_method("policy", method!(RPolicySet::policy, 1))?;
+    class.define_method("[]", method!(RPolicySet::policy, 1))?;
 
     Ok(())
 }

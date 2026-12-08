@@ -8,6 +8,7 @@ mod entities;
 mod entity_uid;
 mod error;
 mod json;
+mod policy;
 mod policy_set;
 mod request;
 mod response;
@@ -27,6 +28,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     authorizer::init(ruby, &module)?;
     request::init(ruby, &module)?;
     response::init(ruby)?;
+    policy::init(ruby)?;
     policy_set::init(ruby, &module)?;
 
     Ok(())

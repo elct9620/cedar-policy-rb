@@ -287,5 +287,27 @@ RSpec.describe CedarPolicy::Request do
         )
       }
     end
+
+    describe "when the policy has annotations" do
+      let(:policy) do
+        <<~POLICY
+          permit(
+            principal == ?principal,
+            action,
+            resource
+          );
+
+          @id("AllowAll")
+          permit(
+            principal,
+            action,
+            resource
+          );
+        POLICY
+      end
+
+      it { is_expected.to have_attributes(diagnostics: have_attributes(reason: ["policy1"])) }
+      it { expect(policy_set["policy1"]).to have_attributes(annotations: { "id" => "AllowAll" }) }
+    end
   end
 end

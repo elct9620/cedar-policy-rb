@@ -1,0 +1,38 @@
+# AGENTS.md
+
+## Intent
+
+This gem is the Ruby binding for AWS Cedar policy.
+It gives Ruby applications the capability of policy as code.
+
+## How We Work
+
+| Topic | Rule |
+|---|---|
+| Behavior | Follow upstream Cedar semantics; check the `cedar-policy` crate source in `~/.cargo/registry` |
+| Binding | Opaque objects use `#[magnus::wrap]` as `RXxx`; value objects use `XxxWrapper` into a `lib/` class |
+| Errors | Use the upstream `to_string` as the message; evaluation errors go to `Diagnostics#errors`, not raised |
+| Testing | Run `rake compile` after a Rust change; specs load the compiled extension |
+| Commits | Commit on `main`, no pull requests; push only with user approval |
+
+Run `bin/setup` once after clone; it points git hooks to `.githooks/`.
+
+| When this changes | Also update |
+|---|---|
+| The public Ruby API | Usage in `README.md` |
+| A roadmap item is done | Roadmap checkbox in `README.md` |
+| The Rust toolchain | `rust-toolchain.toml` only; the workflows read it |
+| The gem version | Nothing by hand; release-please sets it from commit messages |
+
+## Index
+
+| Path | What you learn here |
+|---|---|
+| `ext/cedar_policy/src/lib.rs` | Where each Ruby class is registered |
+| `ext/cedar_policy/src/error.rs` | How Cedar errors map to Ruby exceptions |
+| `lib/cedar_policy.rb` | Load order of Ruby classes and the native extension |
+| `lib/cedar_policy/entity_uid.rb` | The Ruby-side shape of a value object |
+| `spec/cedar_policy/authorizer_spec.rb` | End-to-end authorization behavior |
+| `rakelib/native.rake` | How cross-platform native gems are built |
+| `.github/workflows/` | The CI gate and the release pipeline |
+| `.claude/hooks/` | Checks that run on each edit and at each turn end |

@@ -36,12 +36,12 @@ jobs:
     outputs:
       platforms: ${{ steps.platforms.outputs.platforms }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-on-failure: true
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: ${{ env.MINIMUM_RUBY_VERSION }}
           bundler-cache: true
@@ -58,12 +58,12 @@ jobs:
     runs-on: ubuntu-latest
     name: Build
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-on-failure: true
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: ${{ env.MINIMUM_RUBY_VERSION }}
           bundler-cache: true
@@ -71,12 +71,12 @@ jobs:
       - name: Build plain gem
         run: bundle exec rake build
       - name: Upload plain gem
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: plain-gem
           path: pkg/*.gem
       - name: Configure trusted publishing credentials
-        uses: rubygems/configure-rubygems-credentials@v2.2.0
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
       - name: Publish plain gem
         if: github.event_name == 'release' || inputs.push
         run: gem push pkg/*.gem
@@ -90,18 +90,18 @@ jobs:
       matrix:
         platform: ${{ fromJSON(needs.ci-data.outputs.platforms) }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       # rb-sys-dock cross-compiles with the container's stable toolchain, which
       # carries the target std that the pinned channel would lack. Retarget the
       # channel rather than delete the file: the gemspec lists it for the copy.
       - name: Use the container's stable toolchain
         run: sed -i 's/^channel = .*/channel = "stable"/' rust-toolchain.toml
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           cache-on-failure: true
           prefix-key: v0-rust-${{ matrix.platform }}
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
         with:
           ruby-version: ${{ env.MINIMUM_RUBY_VERSION }}
           bundler-cache: true
@@ -109,12 +109,12 @@ jobs:
       - name: Build ${{ matrix.platform }} gem
         run: bundle exec rake gem:${{ matrix.platform }}
       - name: Upload ${{ matrix.platform }} gem
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.platform }}-gem
           path: pkg/*.gem
       - name: Configure trusted publishing credentials
-        uses: rubygems/configure-rubygems-credentials@v2.2.0
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
       - name: Publish ${{ matrix.platform }} gem
         if: github.event_name == 'release' || inputs.push
         run: gem push pkg/*.gem

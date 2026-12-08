@@ -7,6 +7,7 @@ RSpec.describe CedarPolicy::Entity do
   it { is_expected.to have_attributes(uid: CedarPolicy::EntityUid.new("User", 1)) }
   it { is_expected.to have_attributes(attrs: {}) }
   it { is_expected.to have_attributes(parents: []) }
+  it { is_expected.to have_attributes(tags: {}) }
 
   describe "with invalid euid" do
     let(:uid) { "1" }
@@ -18,6 +19,12 @@ RSpec.describe CedarPolicy::Entity do
     let(:uid) { { type: "User", id: 1 } }
 
     it { is_expected.to have_attributes(uid: CedarPolicy::EntityUid.new("User", 1)) }
+  end
+
+  describe "with tags" do
+    subject(:entity) { CedarPolicy::Entity.new(uid, tags: { level: 1 }) }
+
+    it { is_expected.to have_attributes(tags: { level: 1 }) }
   end
 
   describe "#eql?" do
@@ -32,5 +39,6 @@ RSpec.describe CedarPolicy::Entity do
     it { is_expected.to include(uid: CedarPolicy::EntityUid.new("User", 1)) }
     it { is_expected.to include(attrs: {}) }
     it { is_expected.to include(parents: []) }
+    it { is_expected.to include(tags: {}) }
   end
 end

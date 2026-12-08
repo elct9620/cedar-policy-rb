@@ -60,19 +60,20 @@ request = CedarPolicy::Request.new(principal, action, resource, ctx)
 
 ### Entities
 
-Define the entities with related this request. It should be an array of `Entity` objects which have `#to_hash` method returns a hash with `:uid`,`:attrs`, and `:parents` keys.
+Define the entities with related this request. It should be an array of `Entity` objects which have `#to_hash` method returns a hash with `:uid`, `:attrs`, `:parents`, and `:tags` keys. Only `:uid` is required.
 
 ```ruby
 entities = CedarPolicy::Entities.new([
     CedarPolicy::Entity.new(
         CedarPolicy::EntityUid.new("User", "1"),
-        { role: "admin" },
-        [] # Parents' EntityUid
+        attrs: { role: "admin" },
+        parents: [] # Parents' EntityUid
     ),
     {
         uid: { type: "Image", id: "1" },
         attrs: {},
-        parents: []
+        parents: [],
+        tags: { visibility: "public" }
     }
 ])
 ```

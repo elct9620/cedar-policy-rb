@@ -35,6 +35,13 @@ RSpec.describe CedarPolicy::Entities do
       let(:entity) { { uid: { type: "User", id: 1 } } }
 
       it { is_expected.to be_one }
+      it { expect(entities.first).to have_attributes(attrs: {}, parents: [], tags: {}) }
+    end
+
+    describe "with tags" do
+      let(:entity) { { uid: { type: "User", id: 1 }, tags: { level: 1 } } }
+
+      it { expect(entities.first).to have_attributes(tags: { level: 1 }) }
     end
   end
 end

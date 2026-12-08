@@ -84,7 +84,7 @@ RSpec.describe CedarPolicy::Request do
         [
           CedarPolicy::Entity.new(
             CedarPolicy::EntityUid.new("User", "1"),
-            { role: "admin" }
+            attrs: { role: "admin" }
           )
         ]
       )
@@ -108,10 +108,33 @@ RSpec.describe CedarPolicy::Request do
         [
           CedarPolicy::Entity.new(
             CedarPolicy::EntityUid.new("User", "1"),
-            {},
-            [CedarPolicy::EntityUid.new("Role", "admin")]
+            parents: [CedarPolicy::EntityUid.new("Role", "admin")]
           ),
           CedarPolicy::Entity.new(CedarPolicy::EntityUid.new("Role", "admin"))
+        ]
+      )
+    end
+
+    it { is_expected.to be_truthy }
+  end
+
+  describe "with resource tags" do
+    let(:policy) do
+      <<~POLICY
+        permit(
+          principal == User::"1",
+          action == Action::"view",
+          resource
+        ) when { resource.hasTag("visibility") && resource.getTag("visibility") == "public" };
+      POLICY
+    end
+    let(:entities) do
+      CedarPolicy::Entities.new(
+        [
+          CedarPolicy::Entity.new(
+            CedarPolicy::EntityUid.new("Image", "1"),
+            tags: { visibility: "public" }
+          )
         ]
       )
     end

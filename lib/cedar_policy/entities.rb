@@ -9,7 +9,7 @@ module CedarPolicy
       @entities = Set.new(entities.map do |entity|
         next entity if entity.is_a?(Entity)
 
-        Entity.new(*entity.values_at(:uid, :attrs, :parents))
+        Entity.new(entity[:uid], **entity.slice(:attrs, :parents, :tags))
       end)
     end
 

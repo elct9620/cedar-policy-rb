@@ -3,9 +3,9 @@
 module CedarPolicy
   # :nodoc:
   class Entity
-    attr_reader :uid, :attrs, :parents
+    attr_reader :uid, :attrs, :parents, :tags
 
-    def initialize(uid, attrs = {}, parents = [])
+    def initialize(uid, attrs: {}, parents: [], tags: {})
       raise ArgumentError unless uid.is_a?(EntityUid) || uid.is_a?(Hash)
 
       @uid = if uid.is_a?(EntityUid)
@@ -15,6 +15,7 @@ module CedarPolicy
              end
       @attrs = attrs
       @parents = Set.new(parents)
+      @tags = tags
     end
 
     def eql?(other)
@@ -29,7 +30,8 @@ module CedarPolicy
       {
         uid: @uid,
         attrs: @attrs,
-        parents: @parents.to_a
+        parents: @parents.to_a,
+        tags: @tags
       }
     end
   end

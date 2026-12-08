@@ -15,8 +15,3 @@ begin
 rescue LoadError
   require "cedar_policy/cedar_policy"
 end
-
-# :nodoc:
-module CedarPolicy
-  class Error < StandardError; end
-end

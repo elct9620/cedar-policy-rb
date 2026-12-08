@@ -6,21 +6,28 @@ use magnus::{
 
 use crate::CEDAR_POLICY;
 
+/// The base of every error Cedar reports, so one `rescue CedarPolicy::Error` catches them all.
+pub static ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
+    ruby.get_inner(&CEDAR_POLICY)
+        .define_error("Error", ruby.exception_standard_error())
+        .unwrap()
+});
+
 pub static PARSE_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_error("ParseError", ruby.exception_standard_error())
+        .define_error("ParseError", ruby.get_inner(&ERROR))
         .unwrap()
 });
 
 pub static ENTITIES_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_error("EntitiesError", ruby.exception_standard_error())
+        .define_error("EntitiesError", ruby.get_inner(&ERROR))
         .unwrap()
 });
 
 pub static AUTHORIZATION_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_error("AuthorizationError", ruby.exception_standard_error())
+        .define_error("AuthorizationError", ruby.get_inner(&ERROR))
         .unwrap()
 });
 

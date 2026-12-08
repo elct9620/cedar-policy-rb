@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Stop hook: before a turn ends, confirm the extension still compiles and the
-# specs pass against it, so a broken state is fixed in the same turn instead of
-# carried into the next one. Formatting is not gated here: the edit hook applies
+# Stop hook: before a turn ends, confirm the extension still compiles, the specs
+# pass against it and clippy reports nothing, so a broken state is fixed in the
+# same turn instead of carried into the next one. Formatting is not gated here: the edit hook applies
 # it as files are written, and the full `rake` gate runs on git push.
 #
 # stdin carries Claude Code's hook input JSON; decision:"block" hands the turn
@@ -37,6 +37,10 @@ if ! out="$(bundle exec rake compile 2>&1)"; then
 	record "Compile (rake compile)" "$out"
 elif ! out="$(bundle exec rspec 2>&1)"; then
 	record "Specs (rspec)" "$out"
+fi
+
+if ! out="$(bundle exec rake clippy 2>&1)"; then
+	record "Lint (rake clippy)" "$out"
 fi
 
 if [ -n "$report" ]; then

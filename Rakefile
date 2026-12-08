@@ -20,4 +20,9 @@ RbSys::ExtensionTask.new("cedar_policy", GEMSPEC) do |ext|
   ext.cross_compile = true
 end
 
-task default: %i[compile spec rubocop]
+desc "Lint the Rust extension with clippy, treating warnings as errors"
+task :clippy do
+  sh "cargo", "clippy", "--quiet", "--", "-D", "warnings"
+end
+
+task default: %i[compile spec rubocop clippy]

@@ -50,6 +50,32 @@ RSpec.describe CedarPolicy::Request do
     it { expect { subject }.to raise_error(ArgumentError).with_message(/no implicit conversion/) }
   end
 
+  describe "with an input whose respond_to? raises" do
+    let(:failure) { Class.new(StandardError) }
+    let(:input) do
+      error = failure
+      Class.new { define_method(:respond_to?) { |*| raise error } }.new
+    end
+
+    context "when it is the principal" do
+      let(:principal) { input }
+
+      it { expect { subject }.to raise_error(failure) }
+    end
+
+    context "when it is the context" do
+      let(:ctx) { input }
+
+      it { expect { subject }.to raise_error(failure) }
+    end
+
+    context "when it is the entities" do
+      let(:entities) { input }
+
+      it { expect { subject }.to raise_error(failure) }
+    end
+  end
+
   describe "with uid only entity" do
     let(:policy) do
       <<~POLICY

@@ -30,7 +30,7 @@ impl TryConvert for ContextWrapper {
                     Error::new(handle.exception_runtime_error(), e.to_string())
                 })?))
             }
-            Err(e) => Err(Error::new(handle.exception_runtime_error(), e.to_string())),
+            Err(e) => Err(e),
             _ => Err(Error::new(
                 handle.exception_arg_error(),
                 format!("no implicit conversion of {} into Context", unsafe {

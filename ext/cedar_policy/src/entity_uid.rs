@@ -48,13 +48,13 @@ impl TryConvert for EntityUidWrapper {
                     .map(Self)
                     .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
             }
-            Err(e) => Err(Error::new(ruby.exception_runtime_error(), e.to_string())),
-            _ => Err(Error::new(
+            Err(e) => Err(e),
+            Ok(false) => Err(Error::new(
                 ruby.exception_arg_error(),
                 format!("no implicit conversion of {} into EntityUid", unsafe {
                     value.classname()
                 }),
-            ))?,
+            )),
         }
     }
 }

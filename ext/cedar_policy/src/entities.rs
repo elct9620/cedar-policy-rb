@@ -32,13 +32,13 @@ impl TryConvert for EntitiesWrapper {
                         .map_err(|e| Error::new(handle.exception_arg_error(), e.to_string()))?,
                 ))
             }
-            Err(e) => Err(Error::new(handle.exception_arg_error(), e.to_string())),
-            _ => Err(Error::new(
+            Err(e) => Err(e),
+            Ok(false) => Err(Error::new(
                 handle.exception_arg_error(),
                 format!("no implicit conversion of {} into Entities", unsafe {
                     value.classname()
                 }),
-            ))?,
+            )),
         }
     }
 }

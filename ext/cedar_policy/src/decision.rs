@@ -28,7 +28,6 @@ impl IsEql for RDecision {
         match <&RDecision>::try_convert(other) {
             Ok(other) => self.0 == other.0,
             Err(_) => {
-                println!("other: {:?}", other);
                 return (self.0 == Decision::Allow) == other.to_bool();
             }
         }

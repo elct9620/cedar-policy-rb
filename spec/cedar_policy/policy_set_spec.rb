@@ -137,4 +137,54 @@ RSpec.describe CedarPolicy::PolicySet do
       end
     end
   end
+
+  describe "#policy" do
+    subject { CedarPolicy::PolicySet.new(policy_str).policy("policy0") }
+
+    context "when the policy has annotations" do
+      let(:policy_str) do
+        <<~POLICY
+          @id("TestPermitPolicy")
+          @advice
+          permit (principal, action, resource);
+        POLICY
+      end
+
+      it { is_expected.to have_attributes(id: "policy0", annotations: { "advice" => "", "id" => "TestPermitPolicy" }) }
+    end
+
+    context "when the policy has no annotations" do
+      let(:policy_str) { "permit (principal, action, resource);" }
+
+      it { is_expected.to have_attributes(id: "policy0", annotations: {}) }
+    end
+
+    context "when the policy does not exist" do
+      let(:policy_str) { "" }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the id is a template" do
+      let(:policy_str) { "permit (principal == ?principal, action, resource);" }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
+  describe "#[]" do
+    subject { CedarPolicy::PolicySet.new(policy_str)["policy0"] }
+
+    context "when the policy exists" do
+      let(:policy_str) { "permit (principal, action, resource);" }
+
+      it { is_expected.to have_attributes(id: "policy0") }
+    end
+
+    context "when the policy does not exist" do
+      let(:policy_str) { "" }
+
+      it { is_expected.to be_nil }
+    end
+  end
 end

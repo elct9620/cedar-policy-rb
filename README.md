@@ -24,6 +24,7 @@ Define a policy by Cedar Language:
 
 ```ruby
 policy = <<~POLICY
+          @id("AdminCanView")
           permit(
             principal == AdminUser::"1",
             action == Action::"view",
@@ -123,6 +124,16 @@ response.diagnostics.errors # => []
 ```
 
 > The policy which fails to evaluate is skipped. Each error in `#errors` has `#policy_id` and `#message`.
+
+If you want to know which policy is in `#reason`, use `PolicySet#[]` method.
+
+```ruby
+policy = policy_set["policy0"]
+policy.id          # => "policy0"
+policy.annotations # => {"id" => "AdminCanView"}
+```
+
+> The `#[]` method, also named `#policy`, returns `nil` when the policy is not found.
 
 ## Roadmap
 

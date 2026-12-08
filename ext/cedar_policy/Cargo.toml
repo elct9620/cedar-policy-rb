@@ -13,4 +13,4 @@ crate-type = ["cdylib"]
 cedar-policy = "4.11.0"
 magnus = "0.8.2"
 rb-sys = { version = ">=0.9.113", features = ["stable-api-compiled-fallback"] }
-serde_magnus = "0.11.0"
+serde_json = "1.0"

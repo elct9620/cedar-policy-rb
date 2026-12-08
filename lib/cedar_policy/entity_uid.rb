@@ -3,6 +3,8 @@
 module CedarPolicy
   # :nodoc:
   class EntityUid
+    include JSONSerializable
+
     attr_reader :type_name, :id
 
     def initialize(type_name, id)
@@ -30,5 +32,8 @@ module CedarPolicy
     def to_hash
       { type: @type_name, id: @id }
     end
+
+    # Without a schema, Cedar reads a value as an entity reference only in the `__entity` form.
+    def as_json(*) = { __entity: to_hash }
   end
 end

@@ -3,6 +3,8 @@
 module CedarPolicy
   # :nodoc:
   class Entity
+    include JSONSerializable
+
     attr_reader :uid, :attrs, :parents, :tags
 
     def initialize(uid, attrs: {}, parents: [], tags: {})
@@ -34,5 +36,7 @@ module CedarPolicy
         tags: @tags
       }
     end
+
+    def as_json(*) = to_hash
   end
 end

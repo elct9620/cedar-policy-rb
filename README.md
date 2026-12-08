@@ -68,7 +68,7 @@ request = CedarPolicy::Request.new(principal, action, resource, ctx)
 
 ### Entities
 
-Define the entities with related this request. It should be an array of `Entity` objects which have `#to_hash` method returns a hash with `:uid`, `:attrs`, `:parents`, and `:tags` keys. Only `:uid` is required.
+Define the entities with related this request. It should be an array of `Entity` objects, or hashes (or objects with `#to_hash` method) with `:uid`, `:attrs`, `:parents`, and `:tags` keys. Only `:uid` is required.
 
 ```ruby
 entities = CedarPolicy::Entities.new([
@@ -84,6 +84,14 @@ entities = CedarPolicy::Entities.new([
         tags: { visibility: "public" }
     }
 ])
+```
+
+Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/`false`, `Array`, `Hash`) or `EntityUid` as an entity reference. Any other value raises `JSON::GeneratorError`, so convert it first, for example a `Set` with `#to_a`.
+
+`EntityUid`, `Entity`, `Entities`, and `Context` write the Cedar JSON format by `#as_json` and `#to_json`, as the `json` library and Rails expect.
+
+```ruby
+CedarPolicy::EntityUid.new("User", "1").to_json # => {"__entity":{"type":"User","id":"1"}}
 ```
 
 ### Authorizer

@@ -1,12 +1,9 @@
-use cedar_policy::ffi::JsonValueWithNoDuplicateKeys;
+use crate::{json, CEDAR_POLICY};
 use cedar_policy::Entities;
 use magnus::{
     value::{Lazy, ReprValue},
     Error, Module, RClass, Ruby, TryConvert, Value,
 };
-use serde_magnus::deserialize;
-
-use crate::CEDAR_POLICY;
 
 static ENTITIES: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
@@ -28,11 +25,10 @@ impl TryConvert for EntitiesWrapper {
         match value.respond_to("to_ary", false) {
             Ok(true) => {
                 let value: Value = value.funcall_public("to_ary", ())?;
-                let value: JsonValueWithNoDuplicateKeys = deserialize(&handle, value)?;
-                Ok(Self(
-                    Entities::from_json_value(value.into(), None)
-                        .map_err(|e| Error::new(handle.exception_arg_error(), e.to_string()))?,
-                ))
+                let json = json::dump(&handle, value)?;
+                Ok(Self(Entities::from_json_str(&json, None).map_err(|e| {
+                    Error::new(handle.exception_arg_error(), e.to_string())
+                })?))
             }
             Err(e) => Err(Error::new(handle.exception_arg_error(), e.to_string())),
             _ => Err(Error::new(

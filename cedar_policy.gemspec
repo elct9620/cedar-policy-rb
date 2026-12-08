@@ -36,8 +36,8 @@ Gem::Specification.new do |spec| # rubocop:disable Metrics/BlockLength
   spec.require_paths = ["lib"]
   spec.extensions = ["ext/cedar_policy/Cargo.toml"]
 
-  # Uncomment to register a new dependency of your gem
-  # spec.add_dependency "example-gem", "~> 1.0"
+  # JSON::Coder, with a depth counter per dump since 2.15.2
+  spec.add_dependency "json", ">= 2.15.2"
 
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html

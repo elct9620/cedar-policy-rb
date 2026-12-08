@@ -10,7 +10,7 @@ It gives Ruby applications the capability of policy as code.
 | Topic | Rule |
 |---|---|
 | Behavior | Follow upstream Cedar semantics; check the `cedar-policy` crate source in `~/.cargo/registry` |
-| Binding | Opaque objects use `#[magnus::wrap]` as `RXxx`; value objects use `XxxWrapper` into a `lib/` class |
+| Binding | Opaque objects use `#[magnus::wrap]` as `RXxx`; value objects use `XxxWrapper` into a `lib/` class; Ruby values reach Rust as JSON by `#as_json` through `JSONSerializable` |
 | Errors | Use the upstream `to_string` as the message; evaluation errors go to `Diagnostics#errors`, not raised |
 | Testing | Run `rake compile` after a Rust change; specs load the compiled extension |
 | Commits | Commit on `main`, no pull requests; push only with user approval |
@@ -33,6 +33,7 @@ Run `bin/setup` once after clone; it points git hooks to `.githooks/`.
 | `ext/cedar_policy/src/lib.rs` | Where each Ruby class is registered |
 | `ext/cedar_policy/src/error.rs` | How Cedar errors map to Ruby exceptions |
 | `lib/cedar_policy.rb` | Load order of Ruby classes and the native extension |
+| `lib/cedar_policy/json_serializable.rb` | How Ruby values become the Cedar JSON passed to Rust |
 | `lib/cedar_policy/entity_uid.rb` | The Ruby-side shape of a value object |
 | `spec/cedar_policy/authorizer_spec.rb` | End-to-end authorization behavior |
 | `spec/fixtures/cedar_integration_failure_list.yml` | Which upstream Cedar behaviors the binding cannot pass yet, and why |

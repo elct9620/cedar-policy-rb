@@ -1,12 +1,9 @@
-use cedar_policy::ffi::JsonValueWithNoDuplicateKeys;
+use crate::{json, CEDAR_POLICY};
 use cedar_policy::Context;
 use magnus::{
     value::{Lazy, ReprValue},
     Error, Module, RClass, Ruby, TryConvert, Value,
 };
-use serde_magnus::deserialize;
-
-use crate::CEDAR_POLICY;
 
 static CONTEXT: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
@@ -28,10 +25,10 @@ impl TryConvert for ContextWrapper {
         match value.respond_to("to_hash", false) {
             Ok(true) => {
                 let value: Value = value.funcall_public("to_hash", ())?;
-                let value: JsonValueWithNoDuplicateKeys = deserialize(&handle, value)?;
-                Ok(Self(Context::from_json_value(value.into(), None).map_err(
-                    |e| Error::new(handle.exception_runtime_error(), e.to_string()),
-                )?))
+                let json = json::dump(&handle, value)?;
+                Ok(Self(Context::from_json_str(&json, None).map_err(|e| {
+                    Error::new(handle.exception_runtime_error(), e.to_string())
+                })?))
             }
             Err(e) => Err(Error::new(handle.exception_runtime_error(), e.to_string())),
             _ => Err(Error::new(

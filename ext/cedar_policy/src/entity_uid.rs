@@ -1,12 +1,9 @@
-use cedar_policy::ffi::JsonValueWithNoDuplicateKeys;
+use crate::{error::PARSE_ERROR, json, CEDAR_POLICY};
 use cedar_policy::EntityUid;
 use magnus::{
     value::{Lazy, ReprValue},
     Class, Error, IntoValue, Module, RClass, Ruby, TryConvert, Value,
 };
-use serde_magnus::deserialize;
-
-use crate::{error::PARSE_ERROR, CEDAR_POLICY};
 
 static ENTITY_UID: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
@@ -44,10 +41,12 @@ impl TryConvert for EntityUidWrapper {
         match value.respond_to("to_hash", false) {
             Ok(true) => {
                 let value: Value = value.funcall_public("to_hash", ())?;
-                let value: JsonValueWithNoDuplicateKeys = deserialize(&ruby, value)?;
-                Ok(Self(EntityUid::from_json(value.into()).map_err(|e| {
-                    Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string())
-                })?))
+                let json = json::dump(&ruby, value)?;
+                serde_json::from_str(&json)
+                    .map_err(|e| e.to_string())
+                    .and_then(|value| EntityUid::from_json(value).map_err(|e| e.to_string()))
+                    .map(Self)
+                    .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
             }
             Err(e) => Err(Error::new(ruby.exception_runtime_error(), e.to_string())),
             _ => Err(Error::new(

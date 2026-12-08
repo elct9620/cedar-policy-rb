@@ -2,6 +2,7 @@ PATH
   remote: .
   specs:
     cedar_policy (0.7.1)
+      json (>= 2.15.2)
 
 GEM
   remote: https://rubygems.org/

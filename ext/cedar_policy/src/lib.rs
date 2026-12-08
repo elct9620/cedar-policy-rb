@@ -7,6 +7,7 @@ mod diagnostics;
 mod entities;
 mod entity_uid;
 mod error;
+mod json;
 mod policy_set;
 mod request;
 mod response;

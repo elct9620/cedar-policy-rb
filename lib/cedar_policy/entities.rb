@@ -4,6 +4,7 @@ module CedarPolicy
   # :nodoc:
   class Entities
     include Enumerable
+    include JSONSerializable
 
     def initialize(entities = [])
       @entities = Set.new(entities.map do |entity|
@@ -20,8 +21,7 @@ module CedarPolicy
       @entities.each(&)
     end
 
-    def to_ary
-      @entities.map { |entity| CedarPolicy.deep_serialize(entity) }
-    end
+    def to_ary = @entities.to_a
+    def as_json(*) = to_ary
   end
 end

@@ -198,6 +198,22 @@ RSpec.describe CedarPolicy::Request do
     end
   end
 
+  describe "with a value that has no JSON form" do
+    let(:entities) { CedarPolicy::Entities.new([CedarPolicy::Entity.new(resource, attrs: { value: value })]) }
+
+    context "when it is a Set" do
+      let(:value) { Set[1] }
+
+      it { expect { subject }.to raise_error(JSON::GeneratorError, /Set not allowed/) }
+    end
+
+    context "when it is only hash-convertible" do
+      let(:value) { instance_double(Hash, to_hash: { level: 1 }) }
+
+      it { expect { subject }.to raise_error(JSON::GeneratorError) }
+    end
+  end
+
   describe "with policy defined" do
     let(:policy) do
       <<~POLICY

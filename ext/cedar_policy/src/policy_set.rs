@@ -48,9 +48,9 @@ impl RPolicySet {
     }
 }
 
-impl From<&RPolicySet> for PolicySet {
-    fn from(policy: &RPolicySet) -> Self {
-        policy.0.clone()
+impl<'a> From<&'a RPolicySet> for &'a PolicySet {
+    fn from(policy: &'a RPolicySet) -> Self {
+        &policy.0
     }
 }
 

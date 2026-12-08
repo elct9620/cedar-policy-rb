@@ -20,7 +20,7 @@ impl RAuthorizer {
         entities: EntitiesWrapper,
     ) -> bool {
         self.0
-            .is_authorized(request.into(), &policy.into(), &entities.into())
+            .is_authorized(request.into(), policy.into(), &entities.into())
             .decision()
             == Decision::Allow
     }
@@ -32,7 +32,7 @@ impl RAuthorizer {
         entities: EntitiesWrapper,
     ) -> RResponse {
         self.0
-            .is_authorized(request.into(), &policy.into(), &entities.into())
+            .is_authorized(request.into(), policy.into(), &entities.into())
             .into()
     }
 }

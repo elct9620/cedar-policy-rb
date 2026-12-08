@@ -1,0 +1,4 @@
+[submodule "spec/fixtures/cedar-integration-tests"]
+	path = spec/fixtures/cedar-integration-tests
+	url = https://github.com/cedar-policy/cedar-integration-tests.git
+	branch = release/4.15.x

@@ -5,6 +5,7 @@ set -vx
 
 bundle install
 npm install
+git submodule update --init
 
 # Route git hooks to the tracked .githooks/ directory
 git config core.hooksPath .githooks

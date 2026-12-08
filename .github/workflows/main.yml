@@ -57,6 +57,8 @@ jobs:
           - '4.0'
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: ./.github/actions/setup-rust
         with:
           components: clippy, rustfmt

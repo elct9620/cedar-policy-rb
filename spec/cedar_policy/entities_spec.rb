@@ -11,7 +11,8 @@ RSpec.describe CedarPolicy::Entities do
 
     subject(:entities) { CedarPolicy::Entities.new([], schema: schema) }
 
-    it { is_expected.to have_attributes(schema: schema) }
+    # A schema compares by identity, as upstream gives it no equality.
+    it { expect(entities.schema).to be(schema) }
     it { expect(entities.as_json).to eq([]) }
   end
 

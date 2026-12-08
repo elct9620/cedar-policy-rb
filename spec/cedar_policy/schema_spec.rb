@@ -7,6 +7,7 @@ RSpec.describe CedarPolicy::Schema do
     let(:text) { "entity User; action view appliesTo { principal: [User], resource: [User] };" }
 
     it { is_expected.to be_a(CedarPolicy::Schema) }
+    it { is_expected.not_to eq(CedarPolicy::Schema.new(text)) }
 
     context "when the schema is invalid" do
       let(:text) { "entity" }

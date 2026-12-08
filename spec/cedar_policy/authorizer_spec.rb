@@ -172,5 +172,40 @@ RSpec.describe CedarPolicy::Request do
         is_expected.to have_attributes(diagnostics: have_attributes(errors: be_none))
       }
     end
+
+    describe "when the policy fails to evaluate" do
+      let(:policy) do
+        <<~POLICY
+          permit(
+            principal,
+            action,
+            resource
+          ) when { principal.role == "admin" };
+        POLICY
+      end
+      let(:entities) do
+        CedarPolicy::Entities.new(
+          [
+            CedarPolicy::Entity.new(CedarPolicy::EntityUid.new("User", "1"))
+          ]
+        )
+      end
+
+      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::DENY) }
+      it {
+        is_expected.to have_attributes(
+          diagnostics: have_attributes(
+            errors: contain_exactly(
+              be_a(CedarPolicy::AuthorizationError).and(
+                have_attributes(
+                  policy_id: "policy0",
+                  message: 'error while evaluating policy `policy0`: `User::"1"` does not have the attribute `role`'
+                )
+              )
+            )
+          )
+        )
+      }
+    end
   end
 end

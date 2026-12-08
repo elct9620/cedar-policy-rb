@@ -1,5 +1,8 @@
 use cedar_policy::AuthorizationError;
-use magnus::{value::Lazy, Error, ExceptionClass, Module, Ruby};
+use magnus::{
+    value::Lazy, Attr, Class, Error, ExceptionClass, IntoValue, Module, Object, RObject, Ruby,
+    Value,
+};
 
 use crate::CEDAR_POLICY;
 
@@ -21,18 +24,26 @@ pub static AUTHORIZATION_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
         .unwrap()
 });
 
-#[magnus::wrap(class = "CedarPolicy::AuthorizationError")]
-pub struct RAuthorizationError(AuthorizationError);
+pub struct AuthorizationErrorWrapper(AuthorizationError);
 
-impl ToString for RAuthorizationError {
-    fn to_string(&self) -> String {
-        self.0.to_string()
+impl From<AuthorizationError> for AuthorizationErrorWrapper {
+    fn from(error: AuthorizationError) -> Self {
+        AuthorizationErrorWrapper(error)
     }
 }
 
-impl From<AuthorizationError> for RAuthorizationError {
-    fn from(error: AuthorizationError) -> Self {
-        RAuthorizationError(error)
+impl IntoValue for AuthorizationErrorWrapper {
+    fn into_value_with(self, handle: &Ruby) -> Value {
+        let message = self.0.to_string();
+        let policy_id = match self.0 {
+            AuthorizationError::PolicyEvaluationError(e) => e.policy_id().to_string(),
+        };
+        let class = handle.get_inner(&AUTHORIZATION_ERROR);
+
+        let error = class.new_instance((message,)).unwrap();
+        let object = RObject::from_value(error.into_value_with(handle)).unwrap();
+        object.ivar_set("@policy_id", policy_id).unwrap();
+        error.into_value_with(handle)
     }
 }
 
@@ -40,7 +51,8 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     Lazy::force(&PARSE_ERROR, ruby);
     Lazy::force(&ENTITIES_ERROR, ruby);
 
-    ruby.get_inner(&AUTHORIZATION_ERROR);
+    let class = ruby.get_inner(&AUTHORIZATION_ERROR);
+    class.define_attr("policy_id", Attr::Read)?;
 
     Ok(())
 }

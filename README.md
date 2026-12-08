@@ -98,7 +98,14 @@ response = authorizer.authorize(request, policy_set, entities)
 response.decision # => CedarPolicy::Decision::ALLOW
 ```
 
-> The diagnostics is not supported yet in the response.
+If you want to know why the decision is made, use `#diagnostics` method.
+
+```ruby
+response.diagnostics.reason # => ["policy0"]
+response.diagnostics.errors # => []
+```
+
+> The policy which fails to evaluate is skipped. Each error in `#errors` has `#policy_id` and `#message`.
 
 ## Roadmap
 

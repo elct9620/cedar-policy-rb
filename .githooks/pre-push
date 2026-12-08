@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#
+# Run the full CI gate before pushing, so a push never ships what the pipeline
+# would reject. `rake` is the same task the CI test job runs; it is too slow for
+# the per-turn Claude Code hooks, but fits the low frequency of a push. A
+# non-zero exit aborts the push; bypass with `git push --no-verify`.
+exec bundle exec rake

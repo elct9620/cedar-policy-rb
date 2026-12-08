@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#
+# Reject a commit message that breaks Conventional Commits, under the same
+# rules as the CI Commitlint job, because release-please derives versions and
+# the changelog from these messages.
+exec npx --no -- commitlint --edit "$1"

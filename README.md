@@ -57,7 +57,7 @@ schema = CedarPolicy::Schema.new(<<~SCHEMA) # or CedarPolicy::Schema.from_json(j
 SCHEMA
 ```
 
-Both raise `CedarPolicy::ParseError` when the schema is invalid.
+Both raise `CedarPolicy::SchemaError` when the schema is invalid, whether its syntax is wrong or it refers to an undeclared type.
 
 ### Request
 
@@ -185,7 +185,7 @@ CedarPolicy::Validator.new(schema).validate(policy_set, mode: :permissive)
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built: `ParseError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built: `ParseError` for policies and entity IDs, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
 A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, and a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`.
 

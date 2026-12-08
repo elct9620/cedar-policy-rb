@@ -12,7 +12,13 @@ RSpec.describe CedarPolicy::Schema do
     context "when the schema is invalid" do
       let(:text) { "entity" }
 
-      it { expect { schema }.to raise_error(CedarPolicy::ParseError, /error parsing schema/) }
+      it { expect { schema }.to raise_error(CedarPolicy::SchemaError, /error parsing schema/) }
+    end
+
+    context "when the schema refers to an undeclared type" do
+      let(:text) { "entity User { owner: Admin };" }
+
+      it { expect { schema }.to raise_error(CedarPolicy::SchemaError, /failed to resolve type: Admin/) }
     end
 
     context "when the schema is not a String" do
@@ -32,7 +38,7 @@ RSpec.describe CedarPolicy::Schema do
     context "when the JSON is invalid" do
       let(:json) { "{" }
 
-      it { expect { schema }.to raise_error(CedarPolicy::ParseError) }
+      it { expect { schema }.to raise_error(CedarPolicy::SchemaError) }
     end
   end
 end

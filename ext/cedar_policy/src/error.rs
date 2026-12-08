@@ -15,6 +15,12 @@ pub static PARSE_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
         .unwrap()
 });
 
+pub static SCHEMA_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
+    ruby.get_inner(&CEDAR_POLICY)
+        .define_error("SchemaError", ruby.get_inner(&ERROR))
+        .unwrap()
+});
+
 pub static ENTITIES_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
         .define_error("EntitiesError", ruby.get_inner(&ERROR))
@@ -35,6 +41,7 @@ pub static REQUEST_VALIDATION_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
 
 pub fn init(ruby: &Ruby) -> Result<(), Error> {
     Lazy::force(&PARSE_ERROR, ruby);
+    Lazy::force(&SCHEMA_ERROR, ruby);
     Lazy::force(&ENTITIES_ERROR, ruby);
     Lazy::force(&CONTEXT_ERROR, ruby);
     Lazy::force(&REQUEST_VALIDATION_ERROR, ruby);

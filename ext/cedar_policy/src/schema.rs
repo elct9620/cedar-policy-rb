@@ -1,7 +1,7 @@
 use cedar_policy::Schema;
 use magnus::{function, Error, Module, Object, RModule, Ruby};
 
-use crate::error::PARSE_ERROR;
+use crate::error::SCHEMA_ERROR;
 
 #[magnus::wrap(class = "CedarPolicy::Schema")]
 pub struct RSchema(Schema);
@@ -11,13 +11,13 @@ impl RSchema {
     fn new(ruby: &Ruby, schema: String) -> Result<Self, Error> {
         Schema::from_cedarschema_str(&schema)
             .map(|(schema, _warnings)| Self(schema))
-            .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+            .map_err(|e| Error::new(ruby.get_inner(&SCHEMA_ERROR), e.to_string()))
     }
 
     fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
         Schema::from_json_str(&json)
             .map(Self)
-            .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+            .map_err(|e| Error::new(ruby.get_inner(&SCHEMA_ERROR), e.to_string()))
     }
 }
 

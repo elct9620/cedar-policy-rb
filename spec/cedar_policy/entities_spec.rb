@@ -44,4 +44,18 @@ RSpec.describe CedarPolicy::Entities do
       it { expect(entities.first).to have_attributes(tags: { level: 1 }) }
     end
   end
+
+  describe "with hash-convertible entity" do
+    let(:entity) { instance_double(Hash, to_hash: { uid: { type: "User", id: 1 } }) }
+
+    subject(:entities) { CedarPolicy::Entities.new([entity]) }
+
+    it { is_expected.to be_one }
+  end
+
+  describe "with an entity that is not hash-convertible" do
+    subject(:entities) { CedarPolicy::Entities.new(["User::1"]) }
+
+    it { expect { entities }.to raise_error(TypeError, /into Hash/) }
+  end
 end

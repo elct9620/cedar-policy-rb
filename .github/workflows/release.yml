@@ -76,7 +76,7 @@ jobs:
           name: plain-gem
           path: pkg/*.gem
       - name: Configure trusted publishing credentials
-        uses: rubygems/configure-rubygems-credentials@v1.0.0
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
       - name: Publish plain gem
         if: github.event_name == 'release' || inputs.push
         run: gem push pkg/*.gem
@@ -114,7 +114,7 @@ jobs:
           name: ${{ matrix.platform }}-gem
           path: pkg/*.gem
       - name: Configure trusted publishing credentials
-        uses: rubygems/configure-rubygems-credentials@v1.0.0
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
       - name: Publish ${{ matrix.platform }} gem
         if: github.event_name == 'release' || inputs.push
         run: gem push pkg/*.gem

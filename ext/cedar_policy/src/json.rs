@@ -6,7 +6,9 @@ use crate::CEDAR_POLICY;
 /// `CedarPolicy::JSONSerializable`: value objects give their Cedar form by `#as_json`,
 /// and any other value without a JSON counterpart raises `JSON::GeneratorError`.
 pub fn dump(ruby: &Ruby, value: Value) -> Result<String, Error> {
-    let serializable: RModule = ruby.get_inner(&CEDAR_POLICY).const_get("JSONSerializable")?;
+    let serializable: RModule = ruby
+        .get_inner(&CEDAR_POLICY)
+        .const_get("JSONSerializable")?;
     let coder: Value = serializable.const_get("CODER")?;
     coder.funcall("dump", (value,))
 }

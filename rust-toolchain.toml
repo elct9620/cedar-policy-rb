@@ -1,0 +1,8 @@
+# Pin the Rust toolchain so local builds, the agent hooks and CI compile and
+# lint with the same rustc, clippy and rustfmt; a floating `stable` lets a new
+# lint or formatting rule fail CI without a change in this repository.
+# This file is the single source of the channel; the CI workflows read it.
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

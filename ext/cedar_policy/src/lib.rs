@@ -14,6 +14,8 @@ mod request;
 mod response;
 mod schema;
 mod utils;
+mod validation_result;
+mod validator;
 
 static CEDAR_POLICY: Lazy<RModule> = Lazy::new(|ruby| ruby.define_module("CedarPolicy").unwrap());
 
@@ -33,6 +35,8 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     policy::init(ruby)?;
     policy_set::init(ruby, &module)?;
     schema::init(ruby, &module)?;
+    validation_result::init(ruby, &module)?;
+    validator::init(ruby, &module)?;
 
     Ok(())
 }

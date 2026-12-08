@@ -164,18 +164,37 @@ policy.annotations # => {"id" => "AdminCanView"}
 
 > The `#[]` method, also named `#policy`, returns `nil` when the policy is not found.
 
+### Validator
+
+Check the policies against a schema before authorizing with them. Cedar validates in strict mode by default and reports each problem with the policy it belongs to.
+
+```ruby
+# policy0: permit(principal == Admin::"alice", action == Action::"view", resource);
+result = CedarPolicy::Validator.new(schema).validate(policy_set)
+result.passed?               # => false
+result.errors.map(&:message) # => ["for policy `policy0`, unrecognized entity type `Admin`"]
+```
+
+Pass `mode: :permissive` to allow policies that are well typed but outside the strict form, such as a set of mixed entity types. Cedar marks the permissive mode as experimental.
+
+```ruby
+CedarPolicy::Validator.new(schema).validate(policy_set, mode: :permissive)
+```
+
+> Each error in `#errors` and each warning in `#warnings` has `#policy_id` and `#message`. A warning, such as a policy that can never apply, does not fail the validation.
+
 ### Errors
 
 Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built: `ParseError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
-A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`.
+A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, and a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`.
 
 ## Roadmap
 
 * [ ] Add DSL to improve developer experience
 * [ ] Add batch authorization support
 * [x] Diagnostics return with response
-* [ ] Validator support
+* [x] Validator support
 * [x] Schema support
 
 ## Development

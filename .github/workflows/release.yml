@@ -71,7 +71,7 @@ jobs:
       - name: Build plain gem
         run: bundle exec rake build
       - name: Upload plain gem
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: plain-gem
           path: pkg/*.gem
@@ -109,7 +109,7 @@ jobs:
       - name: Build ${{ matrix.platform }} gem
         run: bundle exec rake gem:${{ matrix.platform }}
       - name: Upload ${{ matrix.platform }} gem
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform }}-gem
           path: pkg/*.gem

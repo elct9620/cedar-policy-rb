@@ -25,6 +25,12 @@ pub static ENTITIES_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
         .unwrap()
 });
 
+pub static CONTEXT_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
+    ruby.get_inner(&CEDAR_POLICY)
+        .define_error("ContextError", ruby.get_inner(&ERROR))
+        .unwrap()
+});
+
 pub static AUTHORIZATION_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
         .define_error("AuthorizationError", ruby.get_inner(&ERROR))
@@ -57,6 +63,7 @@ impl IntoValue for AuthorizationErrorWrapper {
 pub fn init(ruby: &Ruby) -> Result<(), Error> {
     Lazy::force(&PARSE_ERROR, ruby);
     Lazy::force(&ENTITIES_ERROR, ruby);
+    Lazy::force(&CONTEXT_ERROR, ruby);
 
     let class = ruby.get_inner(&AUTHORIZATION_ERROR);
     class.define_attr("policy_id", Attr::Read)?;

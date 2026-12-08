@@ -1,4 +1,4 @@
-use crate::{json, CEDAR_POLICY};
+use crate::{error::CONTEXT_ERROR, json, CEDAR_POLICY};
 use cedar_policy::Context;
 use magnus::{
     value::{Lazy, ReprValue},
@@ -27,7 +27,7 @@ impl TryConvert for ContextWrapper {
                 let value: Value = value.funcall_public("to_hash", ())?;
                 let json = json::dump(&handle, value)?;
                 Ok(Self(Context::from_json_str(&json, None).map_err(|e| {
-                    Error::new(handle.exception_runtime_error(), e.to_string())
+                    Error::new(handle.get_inner(&CONTEXT_ERROR), e.to_string())
                 })?))
             }
             Err(e) => Err(e),

@@ -104,7 +104,7 @@ entities = CedarPolicy::Entities.new([
 ], schema: schema)
 ```
 
-`Schema.new` and `Schema.from_json` raise `CedarPolicy::ParseError` when the schema is invalid. The authorizer raises `ArgumentError` when the entities do not conform to the schema.
+`Schema.new` and `Schema.from_json` raise `CedarPolicy::ParseError` when the schema is invalid. The authorizer raises `CedarPolicy::EntitiesError` when the entities do not conform to the schema.
 
 `EntityUid`, `Entity`, `Entities`, and `Context` write the Cedar JSON format by `#as_json` and `#to_json`, as the `json` library and Rails expect.
 

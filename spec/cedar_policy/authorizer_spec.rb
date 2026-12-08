@@ -183,6 +183,12 @@ RSpec.describe CedarPolicy::Request do
     it { is_expected.to be_truthy }
   end
 
+  describe "with a context Cedar cannot read" do
+    let(:ctx) { CedarPolicy::Context.new({ ip: { __extn: { fn: "ip", arg: "nope" } } }) }
+
+    it { expect { subject }.to raise_error(CedarPolicy::ContextError, /invalid IP address/) }
+  end
+
   describe "with entity references as values" do
     let(:policy) do
       <<~POLICY
@@ -288,7 +294,7 @@ RSpec.describe CedarPolicy::Request do
     context "when the entities do not conform" do
       let(:owner) { "User::1" }
 
-      it { expect { subject }.to raise_error(ArgumentError, /entity deserialization/) }
+      it { expect { subject }.to raise_error(CedarPolicy::EntitiesError, /entity deserialization/) }
     end
 
     context "when the schema is not a Schema" do

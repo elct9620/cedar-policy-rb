@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe CedarPolicy::Schema do
+  it("returns warnings as plain objects") { expect(CedarPolicy::SchemaWarning).not_to be < Exception }
+
   describe ".new" do
     subject(:schema) { CedarPolicy::Schema.new(text) }
 
@@ -8,6 +10,17 @@ RSpec.describe CedarPolicy::Schema do
 
     it { is_expected.to be_a(CedarPolicy::Schema) }
     it { is_expected.not_to eq(CedarPolicy::Schema.new(text)) }
+    it { is_expected.to have_attributes(warnings: []) }
+
+    context "when a name shadows a builtin" do
+      let(:text) { "entity decimal;" }
+
+      it "returns the warning" do
+        expect(schema.warnings).to contain_exactly(
+          an_instance_of(CedarPolicy::SchemaWarning).and(have_attributes(message: /`decimal` shadows a builtin/))
+        )
+      end
+    end
 
     context "when the schema is invalid" do
       let(:text) { "entity" }
@@ -34,6 +47,7 @@ RSpec.describe CedarPolicy::Schema do
     let(:json) { JSON.generate({ "" => { entityTypes: { User: {} }, actions: {} } }) }
 
     it { is_expected.to be_a(CedarPolicy::Schema) }
+    it { is_expected.to have_attributes(warnings: []) }
 
     context "when the JSON is invalid" do
       let(:json) { "{" }

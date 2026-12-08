@@ -59,6 +59,13 @@ SCHEMA
 
 Both raise `CedarPolicy::SchemaError` when the schema is invalid, whether its syntax is wrong or it refers to an undeclared type.
 
+A Cedar schema may still declare a name that shadows another, such as an entity named after a builtin type. Cedar accepts it and reports a warning.
+
+```ruby
+CedarPolicy::Schema.new("entity decimal;").warnings.map(&:message)
+# => ["The name `decimal` shadows a builtin Cedar name. You'll have to refer to the builtin as `__cedar::decimal`."]
+```
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.
@@ -187,7 +194,7 @@ CedarPolicy::Validator.new(schema).validate(policy_set, mode: :permissive)
 
 Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built: `ParseError` for policies and entity IDs, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
-A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, and a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`.
+A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
 
 ## Roadmap
 

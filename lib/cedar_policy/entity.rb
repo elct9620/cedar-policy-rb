@@ -8,15 +8,9 @@ module CedarPolicy
     attr_reader :uid, :attrs, :parents, :tags
 
     def initialize(uid, attrs: {}, parents: [], tags: {})
-      raise ArgumentError unless uid.is_a?(EntityUid) || uid.is_a?(Hash)
-
-      @uid = if uid.is_a?(EntityUid)
-               uid
-             else
-               EntityUid.new(*uid.values_at(:type, :id))
-             end
+      @uid = to_uid(uid)
       @attrs = attrs
-      @parents = Set.new(parents)
+      @parents = Set.new(parents) { |parent| to_uid(parent) }
       @tags = tags
     end
 
@@ -38,5 +32,15 @@ module CedarPolicy
     end
 
     def as_json(*) = to_hash
+
+    private
+
+    # Like the uids of a Request: an EntityUid, or an object convertible to a Hash with :type and :id
+    def to_uid(value)
+      return value if value.is_a?(EntityUid)
+      raise ArgumentError, "no implicit conversion of #{value.class} into EntityUid" unless value.respond_to?(:to_hash)
+
+      EntityUid.new(*value.to_hash.values_at(:type, :id))
+    end
   end
 end

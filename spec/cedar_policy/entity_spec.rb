@@ -12,13 +12,38 @@ RSpec.describe CedarPolicy::Entity do
   describe "with invalid euid" do
     let(:uid) { "1" }
 
-    it { expect { entity }.to raise_error(ArgumentError) }
+    it { expect { entity }.to raise_error(ArgumentError, "no implicit conversion of String into EntityUid") }
   end
 
   describe "with hash euid" do
     let(:uid) { { type: "User", id: 1 } }
 
     it { is_expected.to have_attributes(uid: CedarPolicy::EntityUid.new("User", 1)) }
+  end
+
+  describe "with hash-convertible euid" do
+    let(:uid) { instance_double(Hash, to_hash: { type: "User", id: 1 }) }
+
+    it { is_expected.to have_attributes(uid: CedarPolicy::EntityUid.new("User", 1)) }
+  end
+
+  describe "with parents" do
+    subject(:entity) { CedarPolicy::Entity.new(uid, parents: parents) }
+
+    let(:role) { CedarPolicy::EntityUid.new("Role", "admin") }
+    let(:parents) { [role, { type: "Role", id: "editor" }, instance_double(Hash, to_hash: { type: "Group", id: 1 })] }
+
+    it "converts each parent into an EntityUid" do
+      expect(entity.parents).to contain_exactly(
+        role, CedarPolicy::EntityUid.new("Role", "editor"), CedarPolicy::EntityUid.new("Group", 1)
+      )
+    end
+
+    context "when a parent is not convertible" do
+      let(:parents) { ["Role::admin"] }
+
+      it { expect { entity }.to raise_error(ArgumentError, /into EntityUid/) }
+    end
   end
 
   describe "with tags" do

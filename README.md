@@ -68,7 +68,7 @@ request = CedarPolicy::Request.new(principal, action, resource, ctx)
 
 ### Entities
 
-Define the entities with related this request. It should be an array of `Entity` objects, or hashes (or objects with `#to_hash` method) with `:uid`, `:attrs`, `:parents`, and `:tags` keys. Only `:uid` is required.
+Define the entities with related this request. It should be an array of `Entity` objects, or hashes (or objects with `#to_hash` method) with `:uid`, `:attrs`, `:parents`, and `:tags` keys. Only `:uid` is required. Like the IDs of a `Request`, the `:uid` and each parent can be an `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.
 
 ```ruby
 entities = CedarPolicy::Entities.new([

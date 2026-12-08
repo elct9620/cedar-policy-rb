@@ -27,7 +27,7 @@ Gem::Specification.new do |spec| # rubocop:disable Metrics/BlockLength
   spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
     ls.readlines("\x0", chomp: true).reject do |f|
       (f == gemspec) ||
-        f.start_with?(*%w[bin/ test/ spec/ features/ rakelib/ .git .github appveyor Gemfile .husky commitlint.config.js
+        f.start_with?(*%w[bin/ test/ spec/ features/ rakelib/ .git .github appveyor Gemfile commitlint.config.js
                           package.json package-lock.json])
     end
   end

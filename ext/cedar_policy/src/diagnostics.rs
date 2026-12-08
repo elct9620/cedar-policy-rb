@@ -1,7 +1,7 @@
 use cedar_policy::Diagnostics;
 use magnus::{method, Error, Module, RArray, Ruby};
 
-use crate::{error::RAuthorizationError, CEDAR_POLICY};
+use crate::{error::AuthorizationErrorWrapper, CEDAR_POLICY};
 
 #[magnus::wrap(class = "CedarPolicy::Diagnostics")]
 pub struct RDiagnostics(Diagnostics);
@@ -11,10 +11,14 @@ impl RDiagnostics {
         self.0.reason().map(|r| r.to_string()).collect()
     }
 
-    fn errors(&self) -> RArray {
-        let ruby = Ruby::get()
-            .expect("errors() can only be called from a Ruby thread");
-        ruby.ary_from_iter(self.0.errors().cloned().map(RAuthorizationError::from))
+    fn errors(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(
+            rb_self
+                .0
+                .errors()
+                .cloned()
+                .map(AuthorizationErrorWrapper::from),
+        )
     }
 }
 

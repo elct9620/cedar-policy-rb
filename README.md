@@ -152,7 +152,7 @@ response.diagnostics.reason # => ["policy0"]
 response.diagnostics.errors # => []
 ```
 
-> The policy which fails to evaluate is skipped. Each error in `#errors` has `#policy_id` and `#message`.
+> The policy which fails to evaluate is skipped. Each error in `#errors` is an `AuthorizationError` with `#policy_id` and `#message`; it is returned, not raised.
 
 If you want to know which policy is in `#reason`, use `PolicySet#[]` method.
 
@@ -166,7 +166,9 @@ policy.annotations # => {"id" => "AdminCanView"}
 
 ### Errors
 
-Every error Cedar reports inherits `CedarPolicy::Error`. `ParseError`, `EntitiesError`, `ContextError`, and `RequestValidationError` are raised; an `AuthorizationError` is not raised but returned in `Diagnostics#errors`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built: `ParseError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+
+A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`.
 
 ## Roadmap
 

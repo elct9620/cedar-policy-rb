@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 RSpec.describe CedarPolicy::AuthorizationError do
-  subject { CedarPolicy::AuthorizationError.new("something went wrong") }
-
-  it { is_expected.to have_attributes(message: "something went wrong", policy_id: nil) }
+  it("is returned rather than raised") { expect(described_class).not_to be < Exception }
+  it { expect(described_class.new).to have_attributes(policy_id: nil, message: nil) }
 end

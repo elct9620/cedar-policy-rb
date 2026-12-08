@@ -13,6 +13,7 @@ mod policy_set;
 mod request;
 mod response;
 mod schema;
+mod utils;
 
 static CEDAR_POLICY: Lazy<RModule> = Lazy::new(|ruby| ruby.define_module("CedarPolicy").unwrap());
 

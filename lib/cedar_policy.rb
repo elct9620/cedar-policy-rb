@@ -20,15 +20,17 @@ module CedarPolicy
   class Error < StandardError; end
 
   def self.deep_serialize(input)
-    input.to_hash.each_with_object({}) do |(key, value), output|
-      output[key.to_sym] =
-        case value
-        when ->(h) { h.respond_to?(:to_hash) } then deep_serialize(value)
-        when Array
-          value.map { |item| item.respond_to?(:to_hash) ? deep_serialize(item) : item }
-        else
-          value
-        end
+    input.to_hash.to_h { |key, value| [key.to_sym, serialize_value(value)] }
+  end
+
+  # Without a schema, Cedar reads a value as an entity reference only in the `__entity` form.
+  def self.serialize_value(value)
+    case value
+    when EntityUid then { __entity: value.to_hash }
+    when ->(h) { h.respond_to?(:to_hash) } then deep_serialize(value)
+    when Array then value.map { |item| serialize_value(item) }
+    else value
     end
   end
+  private_class_method :serialize_value
 end

@@ -157,6 +157,47 @@ RSpec.describe CedarPolicy::Request do
     it { is_expected.to be_truthy }
   end
 
+  describe "with entity references as values" do
+    let(:policy) do
+      <<~POLICY
+        permit(principal, action, resource) when { resource.owner == principal };
+        permit(principal, action, resource) when { resource.editors.contains(principal) };
+        permit(principal, action, resource) when { resource.getTag("owner") == principal };
+        permit(principal, action, resource) when { context.owner == principal };
+      POLICY
+    end
+    let(:image) { CedarPolicy::Entity.new(resource, attrs: attrs, tags: tags) }
+    let(:entities) { CedarPolicy::Entities.new([image]) }
+    let(:attrs) { { owner: action, editors: [] } }
+    let(:tags) { { owner: action } }
+
+    it { is_expected.to be_falsy }
+
+    context "when an attribute refers to the principal" do
+      let(:attrs) { { owner: principal, editors: [] } }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when a set attribute contains the principal" do
+      let(:attrs) { { owner: action, editors: [principal] } }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when a tag refers to the principal" do
+      let(:tags) { { owner: principal } }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when the context refers to the principal" do
+      let(:ctx) { CedarPolicy::Context.new({ owner: principal }) }
+
+      it { is_expected.to be_truthy }
+    end
+  end
+
   describe "with policy defined" do
     let(:policy) do
       <<~POLICY

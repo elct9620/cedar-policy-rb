@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.8.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.7.1...v0.8.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* CedarPolicy::AuthorizationError no longer inherits CedarPolicy::Error or StandardError, and AuthorizationError.new takes no message, and #to_s no longer returns the message. Read #policy_id and #message from the errors in Diagnostics#errors as before.
+* Entities Cedar cannot read raise CedarPolicy::EntitiesError instead of ArgumentError, and a context Cedar cannot read raises CedarPolicy::ContextError instead of RuntimeError. An input that cannot convert into Entities or Context still raises ArgumentError.
+* CedarPolicy.deep_serialize is removed. Entities#to_ary returns the Entity objects and Context#to_hash returns the context as given, no longer their serialized form. An attribute, tag or context value that is neither a JSON value nor an EntityUid now raises JSON::GeneratorError; a nested object with #to_hash is no longer expanded. The gem depends on json >= 2.15.2 for JSON::Coder.
+* Entity takes attrs, parents and tags as keyword arguments: Entity.new(uid, attrs: {}, parents: [], tags: {}). The uid stays positional because it is the entity's identity, like the required arguments of the other constructors. A hash entity that omits a key now gets its default instead of nil.
+* required_ruby_version is now >= 3.3.0.
+
+### Features
+
+* accept hash-convertible uids and parents in Entity ([df65fed](https://github.com/elct9620/cedar-policy-rb/commit/df65fed9eef7a05f5f46e97d863cb4324e62d44b))
+* expose policy id and message of authorization errors ([#155](https://github.com/elct9620/cedar-policy-rb/issues/155)) ([5f16b4e](https://github.com/elct9620/cedar-policy-rb/commit/5f16b4ea111e055987fcb51f89fb07a4cc2240c7))
+* look up a policy and its annotations by id ([#157](https://github.com/elct9620/cedar-policy-rb/issues/157)) ([3e05bf6](https://github.com/elct9620/cedar-policy-rb/commit/3e05bf6bceac1a7342ddbc8c574134d6d5770cfc))
+* parse policy sets from JSON ([4974de0](https://github.com/elct9620/cedar-policy-rb/commit/4974de05c592a29cfb94d1d76fd6e7bee750db0c))
+* report schema warnings ([3f5d4b0](https://github.com/elct9620/cedar-policy-rb/commit/3f5d4b013507fd7411f0f289a61f42dbdd490b9a))
+* require Ruby 3.3 or later ([60bc7ac](https://github.com/elct9620/cedar-policy-rb/commit/60bc7acaba5e2a3fb52f37a995d33eb49b9f8a8c))
+* root Cedar errors at CedarPolicy::Error ([4fac4af](https://github.com/elct9620/cedar-policy-rb/commit/4fac4af09e8dfd0bc017c86430de82e1ab5a0e9d))
+* support entity tags ([e55fb28](https://github.com/elct9620/cedar-policy-rb/commit/e55fb2885694a822c892611ac7faa72baf73888e))
+* support schema for entities ([4568a68](https://github.com/elct9620/cedar-policy-rb/commit/4568a68d59339566ad9505e0168e787837b9c121)), closes [#7](https://github.com/elct9620/cedar-policy-rb/issues/7)
+* validate policies against a schema ([64c8e74](https://github.com/elct9620/cedar-policy-rb/commit/64c8e7487940e374c8077dca30c0adf07d142604))
+* validate requests against a schema ([19513e6](https://github.com/elct9620/cedar-policy-rb/commit/19513e6d8dce0530e68a98e18f8e4a856bb0fe9e)), closes [#7](https://github.com/elct9620/cedar-policy-rb/issues/7)
+
+
+### Bug Fixes
+
+* accept hash-convertible entities as README describes ([17d81af](https://github.com/elct9620/cedar-policy-rb/commit/17d81af467cd1b21146a363db907c991c62ff033))
+* **deps:** bump magnus from 0.8.2 to 0.8.4 ([161e434](https://github.com/elct9620/cedar-policy-rb/commit/161e434b9eba264fcf91df7c76a5e03e18a15c80))
+* keep the exception raised by respond_to? ([e7caa43](https://github.com/elct9620/cedar-policy-rb/commit/e7caa431cfcb3b81aec3ad9429fef5ddb79bd952))
+* pass entity references in attributes, tags and context ([f27673e](https://github.com/elct9620/cedar-policy-rb/commit/f27673ee7062a5df7686bce1e90afe5b32640f12))
+* raise EntitiesError and ContextError for invalid entities and context ([ce5ab6b](https://github.com/elct9620/cedar-policy-rb/commit/ce5ab6b70682eb9ed2ae6e2b1b3ac3a59b821c0e))
+* raise SchemaError for an invalid schema ([51040c6](https://github.com/elct9620/cedar-policy-rb/commit/51040c61b892798438b10e0b8e6a9ec3f384dd6b))
+* return AuthorizationError as a plain object ([461f4d6](https://github.com/elct9620/cedar-policy-rb/commit/461f4d6e8ecee210f61c54fe7ee4a90d3a37bd04))
+* stop printing to stdout when comparing a decision with a non-decision ([d35f522](https://github.com/elct9620/cedar-policy-rb/commit/d35f5227d29a85672cbf04adeaa9ec2352c1535d))
+
+
+### Code Refactoring
+
+* pass Cedar JSON through JSON::Coder instead of serde_magnus ([da5b689](https://github.com/elct9620/cedar-policy-rb/commit/da5b689f2121bcf7536169a61814daac22678fc0))
+
 ## [0.7.1](https://github.com/elct9620/cedar-policy-rb/compare/v0.7.0...v0.7.1) (2026-09-09)
 
 

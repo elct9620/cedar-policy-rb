@@ -34,7 +34,7 @@ impl IntoValue for EntityUidWrapper {
         let id = self.0.id().escaped().to_string();
         let class = handle.get_inner(&ENTITY_UID);
 
-        class.new_instance((type_name, id)).unwrap().into()
+        class.new_instance((type_name, id)).unwrap()
     }
 }
 

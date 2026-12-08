@@ -1,3 +1,5 @@
+use std::fmt;
+
 use cedar_policy::Decision;
 use magnus::{
     method,
@@ -27,18 +29,16 @@ impl IsEql for RDecision {
     fn is_eql(&self, other: Value) -> bool {
         match <&RDecision>::try_convert(other) {
             Ok(other) => self.0 == other.0,
-            Err(_) => {
-                return (self.0 == Decision::Allow) == other.to_bool();
-            }
+            Err(_) => (self.0 == Decision::Allow) == other.to_bool(),
         }
     }
 }
 
-impl ToString for RDecision {
-    fn to_string(&self) -> String {
+impl fmt::Display for RDecision {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self.0 {
-            Decision::Allow => "Allow".to_string(),
-            Decision::Deny => "Deny".to_string(),
+            Decision::Allow => f.write_str("Allow"),
+            Decision::Deny => f.write_str("Deny"),
         }
     }
 }

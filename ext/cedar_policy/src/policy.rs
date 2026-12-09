@@ -56,6 +56,31 @@ impl RPolicy {
         Self(self.0.new_id(PolicyId::new(id)))
     }
 
+    fn template_id(&self) -> Option<String> {
+        self.0.template_id().map(ToString::to_string)
+    }
+
+    /// The slots keyed as `PolicySet#link` takes them, so the links can be linked again.
+    /// Each key is the slot's name without its `?`, and the slots follow Cedar's order.
+    fn template_links(ruby: &Ruby, rb_self: &Self) -> Result<Option<RHash>, Error> {
+        let Some(links) = rb_self.0.template_links() else {
+            return Ok(None);
+        };
+        let hash = ruby.hash_new();
+        for (slot, uid) in links.into_iter().collect::<BTreeMap<_, _>>() {
+            let name = slot.to_string();
+            hash.aset(
+                ruby.to_symbol(name.trim_start_matches('?')),
+                to_euid_value(&uid),
+            )?;
+        }
+        Ok(Some(hash))
+    }
+
+    fn is_static(&self) -> bool {
+        self.0.is_static()
+    }
+
     fn entity_literals(ruby: &Ruby, rb_self: &Self) -> RArray {
         ruby.ary_from_iter(rb_self.0.entity_literals().iter().map(to_euid_value))
     }
@@ -110,6 +135,9 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("id", method!(RPolicy::id, 0))?;
     class.define_method("annotations", method!(RPolicy::annotations, 0))?;
     class.define_method("with_id", method!(RPolicy::with_id, 1))?;
+    class.define_method("template_id", method!(RPolicy::template_id, 0))?;
+    class.define_method("template_links", method!(RPolicy::template_links, 0))?;
+    class.define_method("static?", method!(RPolicy::is_static, 0))?;
     class.define_method("entity_literals", method!(RPolicy::entity_literals, 0))?;
     class.define_method(
         "principal_constraint",

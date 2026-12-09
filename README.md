@@ -110,6 +110,15 @@ policy.principal_constraint
 
 The `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`.
 
+A policy linked to a template tells which template and which entities it came from; a static policy answers `nil` to both. The links take the keywords of `PolicySet#link`, in Cedar's slot order, so they link again as they are.
+
+```ruby
+policy = policy_set["policy1@alice"]
+policy.static?        # => false
+policy.template_id    # => "policy1"
+policy.template_links # => { principal: User::"alice" }
+```
+
 ### Template
 
 Parse a policy template, a policy whose scope holds the `?principal` or `?resource` slot, from the Cedar Language or the JSON policy format. A source without a slot raises `CedarPolicy::ParseError`; parse it as a `Policy` instead.

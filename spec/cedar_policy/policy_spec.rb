@@ -132,4 +132,35 @@ RSpec.describe CedarPolicy::Policy do
       end
     end
   end
+
+  context "when the policy is linked to a template" do
+    subject(:policy) do
+      CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource in ?resource);")
+                            .link("policy0", "linked", principal: agent, resource: folder)["linked"]
+    end
+
+    let(:agent) { CedarPolicy::EntityUid.new("Agent", "responder") }
+    let(:folder) { CedarPolicy::EntityUid.new("Folder", "inbox") }
+
+    it { is_expected.not_to be_static }
+    it { is_expected.to have_attributes(template_id: "policy0") }
+    it { is_expected.to have_attributes(template_links: { principal: agent, resource: folder }) }
+
+    it "keys the slots in Cedar's order" do
+      expect(policy.template_links.keys).to eq(%i[principal resource])
+    end
+
+    it "links again from its template links" do
+      policy_set = CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource in ?resource);")
+      policy_set.link(policy.template_id, "again", **policy.template_links)
+      expect(policy_set["again"].template_links).to eq(policy.template_links)
+    end
+  end
+
+  context "when the policy is static" do
+    subject(:policy) { described_class.new("permit (principal, action, resource);") }
+
+    it { is_expected.to be_static }
+    it { is_expected.to have_attributes(template_id: nil, template_links: nil) }
+  end
 end

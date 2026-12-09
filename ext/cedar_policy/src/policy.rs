@@ -17,13 +17,28 @@ impl RPolicy {
     fn new(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
         let args = scan_args::<(String,), (), (), (), RHash, ()>(args)?;
         let (source,) = args.required;
-        let kwargs =
-            get_kwargs::<_, (), (Option<Option<String>>,), ()>(args.keywords, &[], &["id"])?;
-        let id = kwargs.optional.0.flatten().map(PolicyId::new);
+        let id = Self::id_keyword(args.keywords)?;
 
         Policy::parse(id, source)
             .map(Self)
             .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+    }
+
+    fn from_json(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
+        let args = scan_args::<(String,), (), (), (), RHash, ()>(args)?;
+        let (json,) = args.required;
+        let id = Self::id_keyword(args.keywords)?;
+
+        serde_json::from_str(&json)
+            .map_err(|e| e.to_string())
+            .and_then(|json| Policy::from_json(id, json).map_err(|e| e.to_string()))
+            .map(Self)
+            .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
+    }
+
+    fn id_keyword(keywords: RHash) -> Result<Option<PolicyId>, Error> {
+        let kwargs = get_kwargs::<_, (), (Option<Option<String>>,), ()>(keywords, &[], &["id"])?;
+        Ok(kwargs.optional.0.flatten().map(PolicyId::new))
     }
 
     fn id(&self) -> String {
@@ -91,6 +106,7 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.get_inner(&CEDAR_POLICY);
     let class = module.define_class("Policy", ruby.class_object())?;
     class.define_singleton_method("new", function!(RPolicy::new, -1))?;
+    class.define_singleton_method("from_json", function!(RPolicy::from_json, -1))?;
     class.define_method("id", method!(RPolicy::id, 0))?;
     class.define_method("annotations", method!(RPolicy::annotations, 0))?;
     class.define_method("with_id", method!(RPolicy::with_id, 1))?;

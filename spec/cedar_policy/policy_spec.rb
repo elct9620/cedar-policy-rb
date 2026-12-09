@@ -33,6 +33,46 @@ RSpec.describe CedarPolicy::Policy do
     end
   end
 
+  describe ".from_json" do
+    let(:policy_json) do
+      JSON.generate(
+        effect: "permit",
+        principal: { op: "All" },
+        action: { op: "All" },
+        resource: { op: "All" },
+        conditions: []
+      )
+    end
+
+    context "when an id is given" do
+      subject { described_class.from_json(policy_json, id: "AllowAll") }
+
+      it { is_expected.to have_attributes(id: "AllowAll") }
+    end
+
+    context "when the JSON is malformed" do
+      subject { described_class.from_json("{") }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the JSON is not a policy" do
+      subject { described_class.from_json("{}") }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the JSON is a template" do
+      subject do
+        described_class.from_json(
+          JSON.generate(JSON.parse(policy_json).merge("principal" => { op: "==", slot: "?principal" }))
+        )
+      end
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+  end
+
   describe "#with_id" do
     subject(:policy) { described_class.new("@id(\"AllowAll\") permit (principal, action, resource);") }
 

@@ -71,3 +71,29 @@ jobs:
           bundler-cache: true
           rubygems: ${{ env.RUBYGEMS_VERSION }}
       - run: bundle exec rake
+
+  musl:
+    runs-on: ubuntu-latest
+    name: Ruby ${{ matrix.ruby }} (musl)
+    container: ruby:${{ matrix.ruby }}-alpine
+    strategy:
+      matrix:
+        ruby:
+          - '3.3'
+          - '3.4'
+          - '4.0'
+    env:
+      # Rust links the C runtime statically on musl by default, which a cdylib cannot do
+      RUSTFLAGS: -C target-feature=-crt-static
+    steps:
+      - run: apk add --no-cache bash build-base clang-dev curl git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-rust
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-on-failure: true
+          prefix-key: v0-rust-musl-${{ matrix.ruby }}
+      - run: bundle install
+      - run: bundle exec rake compile spec

@@ -1,0 +1,105 @@
+# frozen_string_literal: true
+
+RSpec.describe CedarPolicy::Template do
+  describe ".new" do
+    context "when the source is a template" do
+      subject { described_class.new("permit (principal == ?principal, action, resource);") }
+
+      it { is_expected.to have_attributes(id: "policy0") }
+    end
+
+    context "when an id is given" do
+      subject { described_class.new("permit (principal == ?principal, action, resource);", id: "Owner") }
+
+      it { is_expected.to have_attributes(id: "Owner") }
+    end
+
+    context "when the source is a static policy" do
+      subject { described_class.new("permit (principal, action, resource);") }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the source is invalid" do
+      subject { described_class.new("invalid") }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+  end
+
+  describe ".from_json" do
+    let(:template_json) do
+      JSON.generate(
+        effect: "permit",
+        principal: { op: "==", slot: "?principal" },
+        action: { op: "All" },
+        resource: { op: "All" },
+        conditions: []
+      )
+    end
+
+    context "when an id is given" do
+      subject { described_class.from_json(template_json, id: "Owner") }
+
+      it { is_expected.to have_attributes(id: "Owner") }
+    end
+
+    context "when the JSON is malformed" do
+      subject { described_class.from_json("{") }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the JSON is a static policy" do
+      subject do
+        described_class.from_json(JSON.generate(JSON.parse(template_json).merge("principal" => { op: "All" })))
+      end
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+  end
+
+  describe "#with_id" do
+    subject(:template) { described_class.new("@id(\"Owner\") permit (principal == ?principal, action, resource);") }
+
+    it "returns the template under the new id" do
+      expect(template.with_id("owner#0")).to have_attributes(id: "owner#0", annotations: { "id" => "Owner" })
+    end
+
+    it "keeps the original id" do
+      template.with_id("owner#0")
+      expect(template.id).to eq("policy0")
+    end
+  end
+
+  describe "#principal_constraint" do
+    subject { described_class.new("permit (#{scope}, action, resource == ?resource);").principal_constraint }
+
+    let(:role) { CedarPolicy::EntityUid.new("Role", "Admin") }
+
+    {
+      "principal" => [:any, nil, nil, false],
+      "principal == ?principal" => [:eq, nil, nil, true],
+      "principal == Role::\"Admin\"" => [:eq, nil, :role, false],
+      "principal in ?principal" => [:in, nil, nil, true],
+      "principal in Role::\"Admin\"" => [:in, nil, :role, false],
+      "principal is User" => [:is, "User", nil, false],
+      "principal is User in ?principal" => [:is_in, "User", nil, true],
+      "principal is User in Role::\"Admin\"" => [:is_in, "User", :role, false]
+    }.each do |source, (operator, entity_type, entity, slot)|
+      context "when the scope is `#{source}`" do
+        let(:scope) { source }
+
+        it do
+          expect(subject).to eq(
+            CedarPolicy::TemplatePrincipalConstraint.new(
+              operator: operator, entity_type: entity_type, entity: entity && public_send(entity)
+            )
+          )
+        end
+
+        it { is_expected.to have_attributes(slot?: slot) }
+      end
+    end
+  end
+end

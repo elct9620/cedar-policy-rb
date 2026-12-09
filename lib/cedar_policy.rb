@@ -9,6 +9,7 @@ require_relative "cedar_policy/entity"
 require_relative "cedar_policy/entities"
 require_relative "cedar_policy/context"
 require_relative "cedar_policy/principal_constraint"
+require_relative "cedar_policy/template_principal_constraint"
 
 begin
   RUBY_VERSION =~ /(\d+\.\d+)/

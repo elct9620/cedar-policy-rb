@@ -94,6 +94,25 @@ policy.principal_constraint
 
 The `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`.
 
+### Template
+
+Parse a policy template, a policy whose scope holds the `?principal` or `?resource` slot, from the Cedar Language or the JSON policy format. A source without a slot raises `CedarPolicy::ParseError`; parse it as a `Policy` instead.
+
+```ruby
+template = CedarPolicy::Template.new(<<~TEMPLATE, id: "CanView")
+  permit(principal == ?principal, action == Action::"view", resource);
+TEMPLATE
+template = CedarPolicy::Template.from_json(File.read("template.json"), id: "CanView")
+
+template.id                   # => "CanView"
+template.with_id("view#0").id # => "view#0", a copy; the original keeps its ID
+template.principal_constraint
+# => #<data CedarPolicy::TemplatePrincipalConstraint operator=:eq, entity_type=nil, entity=nil>
+template.principal_constraint.slot? # => true
+```
+
+The fields read as in `PrincipalConstraint`, except that `entity` is `nil` where the scope holds the `?principal` slot, and `#slot?` tells so.
+
 ### Schema
 
 A [schema](https://docs.cedarpolicy.com/schema/schema.html) declares the entity types and actions. Pass it to `Request` and `Entities` to read their data by the declared types; the authorizer does not take it.
@@ -242,7 +261,7 @@ CedarPolicy::Validator.new(schema).validate(policy_set, mode: :permissive)
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies and entity IDs, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates and entity IDs, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
 A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
 

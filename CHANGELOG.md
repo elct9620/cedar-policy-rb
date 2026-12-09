@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.9.0...v0.10.0) (2026-12-09)
+
+
+### Features
+
+* add and look up templates in a PolicySet ([5898692](https://github.com/elct9620/cedar-policy-rb/commit/58986929ede8d2af651a2f3ca4bf9406dac29031))
+* link a template into a PolicySet and unlink it ([203eeef](https://github.com/elct9620/cedar-policy-rb/commit/203eeef645050a341d5633978fdbaf0a02033f69))
+* parse a policy Template and read its principal slot ([4e4f1b8](https://github.com/elct9620/cedar-policy-rb/commit/4e4f1b88265e93415cef484674f7ee8759172f0c))
+* remove a template from a PolicySet ([7d50a0d](https://github.com/elct9620/cedar-policy-rb/commit/7d50a0dbe078f61408d59b86462973069e94f189))
+* tell a linked Policy's template and slots ([0928dcb](https://github.com/elct9620/cedar-policy-rb/commit/0928dcb735646760088cfed0a4858e7de1d5b247))
+
 ## [0.9.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.8.1...v0.9.0) (2026-12-09)
 
 

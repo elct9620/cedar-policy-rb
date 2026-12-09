@@ -42,7 +42,7 @@ policy_set = CedarPolicy::PolicySet.from_json(File.read("policies.json"))
 
 Both raise `CedarPolicy::ParseError` when the policies are invalid.
 
-A `PolicySet` is `Enumerable` over its policies, in the order of the source. `Policy#id` is the ID Cedar uses in `Diagnostics#reason`; parsed policies get `policy0`, `policy1`, and so on, while an `@id` annotation stays in `Policy#annotations`.
+A `PolicySet` is `Enumerable` over its policies, static and linked to a template, in the order of the source. `Policy#id` is the ID Cedar uses in `Diagnostics#reason`; parsed policies get `policy0`, `policy1`, and so on, while an `@id` annotation stays in `Policy#annotations`.
 
 ```ruby
 policy_set.map(&:id)                                 # => ["policy0"]
@@ -64,6 +64,13 @@ A template in the source stays out of the policies; read them with `#templates`,
 policy_set.templates                # => [#<CedarPolicy::Template>]
 policy_set.template("policy1")      # => CedarPolicy::Template, or nil
 policy_set.add_template(template)   # => policy_set
+```
+
+Link a template to fill its `?principal` and `?resource` slots, each an `EntityUid` or a `{ type:, id: }` hash, where `nil` counts as not given; the linked policy joins the policies under the new ID. Remove it with `#unlink`, since `#remove` takes only a static policy. Both raise `CedarPolicy::PolicySetError` when Cedar refuses, such as a slot left unfilled or an ID already in the set.
+
+```ruby
+policy_set.link("policy1", "policy1@alice", principal: CedarPolicy::EntityUid.new("User", "alice")) # => policy_set
+policy_set.unlink("policy1@alice") # => the unlinked CedarPolicy::Policy
 ```
 
 To combine several documents in one set, give each policy an ID that names its document, so `Diagnostics#reason` points back to it:

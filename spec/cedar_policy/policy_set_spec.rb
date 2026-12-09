@@ -320,4 +320,117 @@ RSpec.describe CedarPolicy::PolicySet do
       it { is_expected.to be_nil }
     end
   end
+
+  describe "#link" do
+    subject(:policy_set) { CedarPolicy::PolicySet.new(policy_str) }
+
+    let(:policy_str) { "permit (principal == ?principal, action, resource in ?resource);" }
+    let(:agent) { CedarPolicy::EntityUid.new("Agent", "responder") }
+    let(:folder) { CedarPolicy::EntityUid.new("Folder", "inbox") }
+
+    it "returns the policy set" do
+      expect(policy_set.link("policy0", "policy0@responder", principal: agent, resource: folder)).to be(policy_set)
+    end
+
+    it "adds the linked policy with the slots filled" do
+      policy_set.link("policy0", "policy0@responder", principal: agent, resource: { type: "Folder", id: "inbox" })
+      expect(policy_set["policy0@responder"].principal_constraint).to eq(
+        CedarPolicy::PrincipalConstraint.new(operator: :eq, entity_type: nil, entity: agent)
+      )
+    end
+
+    it "authorizes as the template with the slots filled" do
+      policy_set.link("policy0", "policy0@responder", principal: agent, resource: folder)
+      request = CedarPolicy::Request.new(agent, CedarPolicy::EntityUid.new("Action", "view"), folder, {})
+      response = CedarPolicy::Authorizer.new.authorize(request, policy_set, CedarPolicy::Entities.new)
+      expect(response).to have_attributes(decision: CedarPolicy::Decision::ALLOW)
+    end
+
+    context "when a slot is left unfilled" do
+      it do
+        expect { policy_set.link("policy0", "policy0@responder", principal: agent) }
+          .to raise_error(CedarPolicy::PolicySetError)
+      end
+    end
+
+    context "when a slot is given nil" do
+      it do
+        expect { policy_set.link("policy0", "policy0@responder", principal: agent, resource: nil) }
+          .to raise_error(CedarPolicy::PolicySetError)
+      end
+    end
+
+    context "when the template has no slot for a keyword given nil" do
+      let(:policy_str) { "permit (principal == ?principal, action, resource);" }
+
+      it "links as if the keyword were not given" do
+        policy_set.link("policy0", "policy0@responder", principal: agent, resource: nil)
+        expect(policy_set["policy0@responder"].principal_constraint).to eq(
+          CedarPolicy::PrincipalConstraint.new(operator: :eq, entity_type: nil, entity: agent)
+        )
+      end
+    end
+
+    context "when the template does not exist" do
+      it do
+        expect { policy_set.link("missing", "linked", principal: agent, resource: folder) }
+          .to raise_error(CedarPolicy::PolicySetError)
+      end
+    end
+
+    context "when the new id is already in the set" do
+      before { policy_set.link("policy0", "linked", principal: agent, resource: folder) }
+
+      it do
+        expect { policy_set.link("policy0", "linked", principal: agent, resource: folder) }
+          .to raise_error(CedarPolicy::PolicySetError)
+      end
+    end
+
+    context "when the policy set is frozen" do
+      before { policy_set.freeze }
+
+      it do
+        expect { policy_set.link("policy0", "linked", principal: agent, resource: folder) }
+          .to raise_error(FrozenError)
+      end
+    end
+  end
+
+  describe "#unlink" do
+    subject(:policy_set) do
+      CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource);")
+                            .link("policy0", "linked", principal: CedarPolicy::EntityUid.new("Agent", "responder"))
+    end
+
+    it "returns the unlinked policy" do
+      expect(policy_set.unlink("linked")).to have_attributes(id: "linked")
+    end
+
+    it "takes the policy out of the set and keeps the template" do
+      policy_set.unlink("linked")
+      expect([policy_set.to_a, policy_set.templates.map(&:id)]).to eq([[], ["policy0"]])
+    end
+
+    context "when the id is a static policy" do
+      subject(:policy_set) { CedarPolicy::PolicySet.new("permit (principal, action, resource);") }
+
+      it { expect { policy_set.unlink("policy0") }.to raise_error(CedarPolicy::PolicySetError, /policy0/) }
+    end
+
+    context "when the policy set is frozen" do
+      before { policy_set.freeze }
+
+      it { expect { policy_set.unlink("linked") }.to raise_error(FrozenError) }
+    end
+  end
+
+  describe "#remove with a linked policy" do
+    subject(:policy_set) do
+      CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource);")
+                            .link("policy0", "linked", principal: CedarPolicy::EntityUid.new("Agent", "responder"))
+    end
+
+    it { expect { policy_set.remove("linked") }.to raise_error(CedarPolicy::PolicySetError, /linked/) }
+  end
 end

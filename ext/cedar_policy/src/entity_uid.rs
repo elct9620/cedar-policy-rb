@@ -46,7 +46,7 @@ impl TryConvert for EntityUidWrapper {
 pub fn to_euid_value(euid: &EntityUid) -> Value {
     let ruby = Ruby::get().expect("to_euid_value() can only be called from a Ruby thread");
     let type_name = euid.type_name().to_string();
-    let id = euid.id().escaped().to_string();
+    let id = euid.id().unescaped();
 
     ruby.get_inner(&ENTITY_UID)
         .new_instance((type_name, id))

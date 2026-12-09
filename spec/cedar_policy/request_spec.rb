@@ -12,6 +12,12 @@ RSpec.describe CedarPolicy::Request do
 
     it { is_expected.to eq(CedarPolicy::EntityUid.new("User", "1")) }
 
+    describe "with an id that Cedar escapes" do
+      let(:principal) { CedarPolicy::EntityUid.new("User", "a\"b\\c") }
+
+      it { is_expected.to eq(principal) }
+    end
+
     describe "with empty principal" do
       let(:principal) { nil }
 

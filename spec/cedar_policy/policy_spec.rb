@@ -45,4 +45,51 @@ RSpec.describe CedarPolicy::Policy do
       expect(policy.id).to eq("policy0")
     end
   end
+
+  describe "#entity_literals" do
+    subject { described_class.new(source).entity_literals }
+
+    let(:source) do
+      <<~'POLICY'
+        permit (principal in Role::"Admin", action == Action::"view", resource)
+        when { resource.owner == User::"a\"b" }
+        unless { principal in Group::"Banned" };
+      POLICY
+    end
+
+    it "returns the entities in the scope, when and unless" do
+      expect(subject).to contain_exactly(
+        CedarPolicy::EntityUid.new("Role", "Admin"),
+        CedarPolicy::EntityUid.new("Action", "view"),
+        CedarPolicy::EntityUid.new("User", "a\"b"),
+        CedarPolicy::EntityUid.new("Group", "Banned")
+      )
+    end
+  end
+
+  describe "#principal_constraint" do
+    subject { described_class.new("permit (#{scope}, action, resource);").principal_constraint }
+
+    let(:role) { CedarPolicy::EntityUid.new("Role", "Admin") }
+
+    {
+      "principal" => [:any, nil, nil],
+      "principal == Role::\"Admin\"" => [:eq, nil, :role],
+      "principal in Role::\"Admin\"" => [:in, nil, :role],
+      "principal is User" => [:is, "User", nil],
+      "principal is User in Role::\"Admin\"" => [:is_in, "User", :role]
+    }.each do |source, (operator, entity_type, entity)|
+      context "when the scope is `#{source}`" do
+        let(:scope) { source }
+
+        it do
+          expect(subject).to eq(
+            CedarPolicy::PrincipalConstraint.new(
+              operator: operator, entity_type: entity_type, entity: entity && public_send(entity)
+            )
+          )
+        end
+      end
+    end
+  end
 end

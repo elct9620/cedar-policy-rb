@@ -1,13 +1,14 @@
 use std::collections::BTreeMap;
 
-use cedar_policy::{Policy, PolicyId};
+use cedar_policy::{Policy, PolicyId, PrincipalConstraint};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
-    Error, Module, Object, RHash, Ruby, Value,
+    value::ReprValue,
+    Error, Module, Object, RArray, RClass, RHash, Ruby, Value,
 };
 
-use crate::{error::PARSE_ERROR, CEDAR_POLICY};
+use crate::{entity_uid::to_euid_value, error::PARSE_ERROR, CEDAR_POLICY};
 
 #[magnus::wrap(class = "CedarPolicy::Policy")]
 pub struct RPolicy(Policy);
@@ -39,6 +40,33 @@ impl RPolicy {
     fn with_id(&self, id: String) -> Self {
         Self(self.0.new_id(PolicyId::new(id)))
     }
+
+    fn entity_literals(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(rb_self.0.entity_literals().iter().map(to_euid_value))
+    }
+
+    fn principal_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
+        let (operator, entity_type, entity) = match rb_self.0.principal_constraint() {
+            PrincipalConstraint::Any => ("any", None, None),
+            PrincipalConstraint::Eq(uid) => ("eq", None, Some(uid)),
+            PrincipalConstraint::In(uid) => ("in", None, Some(uid)),
+            PrincipalConstraint::Is(type_name) => ("is", Some(type_name), None),
+            PrincipalConstraint::IsIn(type_name, uid) => ("is_in", Some(type_name), Some(uid)),
+        };
+        let class: RClass = ruby
+            .get_inner(&CEDAR_POLICY)
+            .const_get("PrincipalConstraint")?;
+
+        // Data.new, not new_instance: Data#initialize takes keywords only
+        class.funcall(
+            "new",
+            (
+                ruby.to_symbol(operator),
+                entity_type.map(|type_name| type_name.to_string()),
+                entity.as_ref().map(to_euid_value),
+            ),
+        )
+    }
 }
 
 impl From<&Policy> for RPolicy {
@@ -66,6 +94,11 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("id", method!(RPolicy::id, 0))?;
     class.define_method("annotations", method!(RPolicy::annotations, 0))?;
     class.define_method("with_id", method!(RPolicy::with_id, 1))?;
+    class.define_method("entity_literals", method!(RPolicy::entity_literals, 0))?;
+    class.define_method(
+        "principal_constraint",
+        method!(RPolicy::principal_constraint, 0),
+    )?;
 
     Ok(())
 }

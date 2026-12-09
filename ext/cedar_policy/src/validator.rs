@@ -25,7 +25,7 @@ impl RValidator {
             None => ValidationMode::Strict,
         };
 
-        Ok(rb_self.0.validate(policy_set.into(), mode).into())
+        Ok(rb_self.0.validate(&policy_set.borrow(), mode).into())
     }
 }
 

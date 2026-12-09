@@ -1,4 +1,7 @@
-use std::str::FromStr;
+use std::{
+    cell::{Ref, RefCell},
+    str::FromStr,
+};
 
 use cedar_policy::{ParseErrors, PolicyId, PolicySet};
 use magnus::{function, method, scan_args::scan_args, Error, Module, Object, RModule, Ruby, Value};
@@ -6,7 +9,7 @@ use magnus::{function, method, scan_args::scan_args, Error, Module, Object, RMod
 use crate::{error::PARSE_ERROR, policy::RPolicy};
 
 #[magnus::wrap(class = "CedarPolicy::PolicySet")]
-pub struct RPolicySet(PolicySet);
+pub struct RPolicySet(RefCell<PolicySet>);
 
 impl RPolicySet {
     fn new(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
@@ -16,22 +19,27 @@ impl RPolicySet {
         match policy {
             Some(policy) => Self::from_str(&policy)
                 .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string())),
-            None => Ok(Self(PolicySet::new())),
+            None => Ok(Self(RefCell::new(PolicySet::new()))),
         }
     }
 
     fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
         PolicySet::from_json_str(json)
-            .map(Self)
+            .map(|set| Self(RefCell::new(set)))
             .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
     }
 
+    pub fn borrow(&self) -> Ref<'_, PolicySet> {
+        self.0.borrow()
+    }
+
     fn is_empty(&self) -> bool {
-        self.0.is_empty()
+        self.0.borrow().is_empty()
     }
 
     fn policy_ids(&self) -> Vec<String> {
         self.0
+            .borrow()
             .policies()
             .map(|policy| {
                 // Try to get the @id annotation first, fall back to auto-generated ID
@@ -44,13 +52,10 @@ impl RPolicySet {
     }
 
     fn policy(&self, id: String) -> Option<RPolicy> {
-        self.0.policy(&PolicyId::new(id)).map(RPolicy::from)
-    }
-}
-
-impl<'a> From<&'a RPolicySet> for &'a PolicySet {
-    fn from(policy: &'a RPolicySet) -> Self {
-        &policy.0
+        self.0
+            .borrow()
+            .policy(&PolicyId::new(id))
+            .map(RPolicy::from)
     }
 }
 
@@ -58,7 +63,7 @@ impl FromStr for RPolicySet {
     type Err = ParseErrors;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self(PolicySet::from_str(s)?))
+        Ok(Self(RefCell::new(PolicySet::from_str(s)?)))
     }
 }
 

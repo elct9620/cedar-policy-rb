@@ -58,6 +58,14 @@ policy_set.add(policy)        # => policy_set
 policy_set.remove("policy0")  # => the removed CedarPolicy::Policy
 ```
 
+A template in the source stays out of the policies; read them with `#templates`, in the order of the source or of adding, or one by its ID with `#template`, and add one in place with `#add_template`, which raises like `#add`.
+
+```ruby
+policy_set.templates                # => [#<CedarPolicy::Template>]
+policy_set.template("policy1")      # => CedarPolicy::Template, or nil
+policy_set.add_template(template)   # => policy_set
+```
+
 To combine several documents in one set, give each policy an ID that names its document, so `Diagnostics#reason` points back to it:
 
 ```ruby

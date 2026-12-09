@@ -6,12 +6,13 @@ use std::{
 use cedar_policy::{ParseErrors, PolicyId, PolicySet};
 use magnus::{
     function, method, scan_args::scan_args, typed_data::Obj, value::ReprValue, Error, Module,
-    Object, RModule, Ruby, Value,
+    Object, RArray, RModule, Ruby, Value,
 };
 
 use crate::{
     error::{PARSE_ERROR, POLICY_SET_ERROR},
     policy::RPolicy,
+    template::RTemplate,
 };
 
 #[magnus::wrap(class = "CedarPolicy::PolicySet")]
@@ -92,6 +93,37 @@ impl RPolicySet {
             .policy(&PolicyId::new(id))
             .map(RPolicy::from)
     }
+
+    fn add_template(
+        ruby: &Ruby,
+        rb_self: Obj<Self>,
+        template: &RTemplate,
+    ) -> Result<Obj<Self>, Error> {
+        rb_self.check_frozen()?;
+        rb_self
+            .0
+            .borrow_mut()
+            .add_template(template.into())
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))?;
+        Ok(rb_self)
+    }
+
+    fn templates(ruby: &Ruby, rb_self: &Self) -> RArray {
+        let templates: Vec<RTemplate> = rb_self
+            .0
+            .borrow()
+            .templates()
+            .map(RTemplate::from)
+            .collect();
+        ruby.ary_from_iter(templates)
+    }
+
+    fn template(&self, id: String) -> Option<RTemplate> {
+        self.0
+            .borrow()
+            .template(&PolicyId::new(id))
+            .map(RTemplate::from)
+    }
 }
 
 impl FromStr for RPolicySet {
@@ -113,6 +145,9 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_method("empty?", method!(RPolicySet::is_empty, 0))?;
     class.define_method("policy", method!(RPolicySet::policy, 1))?;
     class.define_method("[]", method!(RPolicySet::policy, 1))?;
+    class.define_method("add_template", method!(RPolicySet::add_template, 1))?;
+    class.define_method("templates", method!(RPolicySet::templates, 0))?;
+    class.define_method("template", method!(RPolicySet::template, 1))?;
 
     Ok(())
 }

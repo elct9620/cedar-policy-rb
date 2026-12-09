@@ -234,4 +234,90 @@ RSpec.describe CedarPolicy::PolicySet do
       it { is_expected.to be_nil }
     end
   end
+
+  describe "#add_template" do
+    subject(:policy_set) { CedarPolicy::PolicySet.new }
+
+    let(:template) { CedarPolicy::Template.new("permit (principal == ?principal, action, resource);", id: "Owner") }
+
+    it "returns the policy set" do
+      expect(policy_set.add_template(template)).to be(policy_set)
+    end
+
+    it "makes the template findable by its id" do
+      policy_set.add_template(template)
+      expect(policy_set.template("Owner")).to have_attributes(id: "Owner")
+    end
+
+    it "keeps the template out of the policies" do
+      policy_set.add_template(template)
+      expect(policy_set).to be_none
+    end
+
+    context "when the id is already in the set" do
+      before { policy_set.add_template(template) }
+
+      it { expect { policy_set.add_template(template) }.to raise_error(CedarPolicy::PolicySetError, /Owner/) }
+    end
+
+    context "when the policy set is frozen" do
+      before { policy_set.freeze }
+
+      it { expect { policy_set.add_template(template) }.to raise_error(FrozenError) }
+    end
+  end
+
+  describe "#templates" do
+    subject { CedarPolicy::PolicySet.new(policy_str).templates }
+
+    let(:policy_str) do
+      <<~POLICY
+        permit (principal == ?principal, action, resource);
+        permit (principal, action, resource);
+        forbid (principal in ?principal, action, resource);
+      POLICY
+    end
+
+    it "returns the templates only, in the order of the source" do
+      expect(subject).to match(
+        [
+          an_instance_of(CedarPolicy::Template).and(have_attributes(id: "policy0")),
+          an_instance_of(CedarPolicy::Template).and(have_attributes(id: "policy2"))
+        ]
+      )
+    end
+
+    context "when templates are added" do
+      subject(:policy_set) { CedarPolicy::PolicySet.new }
+
+      it "returns them in the order they were added" do
+        %w[z a m].each do |id|
+          policy_set.add_template(CedarPolicy::Template.new("permit (principal == ?principal, action, resource);", id:))
+        end
+        expect(policy_set.templates.map(&:id)).to eq(%w[z a m])
+      end
+    end
+
+    context "when the set has no template" do
+      let(:policy_str) { "permit (principal, action, resource);" }
+
+      it { is_expected.to eq([]) }
+    end
+  end
+
+  describe "#template" do
+    subject { CedarPolicy::PolicySet.new(policy_str).template("policy0") }
+
+    context "when the template exists" do
+      let(:policy_str) { "@id(\"Owner\") permit (principal == ?principal, action, resource);" }
+
+      it { is_expected.to have_attributes(id: "policy0", annotations: { "id" => "Owner" }) }
+    end
+
+    context "when the id is a static policy" do
+      let(:policy_str) { "permit (principal, action, resource);" }
+
+      it { is_expected.to be_nil }
+    end
+  end
 end

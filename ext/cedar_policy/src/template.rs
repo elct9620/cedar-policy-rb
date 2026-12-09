@@ -80,6 +80,18 @@ impl RTemplate {
     }
 }
 
+impl From<&Template> for RTemplate {
+    fn from(template: &Template) -> Self {
+        RTemplate(template.clone())
+    }
+}
+
+impl From<&RTemplate> for Template {
+    fn from(template: &RTemplate) -> Self {
+        template.0.clone()
+    }
+}
+
 pub fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.get_inner(&CEDAR_POLICY);
     let class = module.define_class("Template", ruby.class_object())?;

@@ -37,20 +37,6 @@ impl RPolicySet {
         self.0.borrow().is_empty()
     }
 
-    fn policy_ids(&self) -> Vec<String> {
-        self.0
-            .borrow()
-            .policies()
-            .map(|policy| {
-                // Try to get the @id annotation first, fall back to auto-generated ID
-                policy
-                    .annotation("id")
-                    .map(|s| s.to_string())
-                    .unwrap_or_else(|| policy.id().to_string())
-            })
-            .collect()
-    }
-
     fn policy(&self, id: String) -> Option<RPolicy> {
         self.0
             .borrow()
@@ -72,7 +58,6 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("new", function!(RPolicySet::new, -1))?;
     class.define_singleton_method("from_json", function!(RPolicySet::from_json, 1))?;
     class.define_method("empty?", method!(RPolicySet::is_empty, 0))?;
-    class.define_method("policy_ids", method!(RPolicySet::policy_ids, 0))?;
     class.define_method("policy", method!(RPolicySet::policy, 1))?;
     class.define_method("[]", method!(RPolicySet::policy, 1))?;
 

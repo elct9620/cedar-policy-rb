@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
+      pr: ${{ steps.release.outputs.pr }}
     steps:
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
@@ -24,3 +25,47 @@ jobs:
     needs: release-please
     uses: ./.github/workflows/release.yml
     secrets: inherit
+
+  # Release Please bumps ext/cedar_policy/Cargo.toml but not the crate's entry in Cargo.lock.
+  sync-cargo-lock:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.pr }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+      - uses: ./.github/actions/setup-rust
+      - run: cargo update -p cedar_policy
+      # Committed through the API, so GitHub signs it like the rest of the release PR.
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          BRANCH_NAME: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
+        with:
+          script: |
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+
+            if (execSync('git status --porcelain -- Cargo.lock').toString() === '') {
+              core.info('Cargo.lock already matches the release version.');
+              return;
+            }
+
+            await github.graphql(`
+              mutation($input: CreateCommitOnBranchInput!) {
+                createCommitOnBranch(input: $input) { commit { url } }
+              }`, {
+              input: {
+                branch: {
+                  repositoryNameWithOwner: context.payload.repository.full_name,
+                  branchName: process.env.BRANCH_NAME,
+                },
+                message: { headline: 'chore: sync Cargo.lock with the release version' },
+                expectedHeadOid: execSync('git rev-parse HEAD').toString().trim(),
+                fileChanges: {
+                  additions: [{ path: 'Cargo.lock', contents: fs.readFileSync('Cargo.lock').toString('base64') }],
+                },
+              },
+            });

@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.9.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.8.1...v0.9.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* PolicySet#policy_ids is removed. Use `policy_set.map(&:id)` for the IDs, or `policy_set.map { |policy| policy.annotations["id"] }` for the @id values.
+
+### Features
+
+* add and remove policies in a PolicySet ([f7e1061](https://github.com/elct9620/cedar-policy-rb/commit/f7e10612712b7b15ead69f861481e44ea2d34d0a))
+* build a single Policy and copy it under a new ID ([dffe542](https://github.com/elct9620/cedar-policy-rb/commit/dffe542feabb15d9d6787bbf6024ab7a14c0cc16))
+* parse a Policy from the JSON policy format ([a255f7b](https://github.com/elct9620/cedar-policy-rb/commit/a255f7b96589cfa36d790000c18308e6b5bcc154))
+* read the entities and principal scope of a Policy ([2c21a89](https://github.com/elct9620/cedar-policy-rb/commit/2c21a899e1ad9380615abb21ab7c838c40cab72c))
+* remove PolicySet#policy_ids ([628bd0a](https://github.com/elct9620/cedar-policy-rb/commit/628bd0ab8847926c113c747e34f1b4498024867a))
+* walk a PolicySet with each and Enumerable ([c0996c9](https://github.com/elct9620/cedar-policy-rb/commit/c0996c9f25b6c103e4982915a30bce06e824a1e0))
+
+
+### Bug Fixes
+
+* read entity IDs back without Cedar's escapes ([4a2ec78](https://github.com/elct9620/cedar-policy-rb/commit/4a2ec78cf5ee4ce2f8c1865aaf93b24ea3d13699))
+
 ## [0.8.1](https://github.com/elct9620/cedar-policy-rb/compare/v0.8.0...v0.8.1) (2026-12-09)
 
 

@@ -117,6 +117,16 @@ RSpec.describe CedarPolicy::Request do
     end
 
     it { is_expected.to be_truthy }
+
+    context "when called inside a Fiber" do
+      subject do
+        cedar = authorizer
+        args = [request, policy_set, entities]
+        Fiber.new { cedar.authorized?(*args) }.resume
+      end
+
+      it { is_expected.to be_truthy }
+    end
   end
 
   describe "with role parents" do
@@ -181,6 +191,27 @@ RSpec.describe CedarPolicy::Request do
     let(:ctx) { CedarPolicy::Context.new({ mfa_enabled: true }) }
 
     it { is_expected.to be_truthy }
+
+    context "when called inside a Fiber" do
+      subject do
+        cedar = authorizer
+        args = [request, policy_set, entities]
+        Fiber.new { cedar.authorize(*args) }.resume
+      end
+
+      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::ALLOW) }
+      it { is_expected.to have_attributes(diagnostics: have_attributes(errors: be_none)) }
+    end
+
+    context "when called by Enumerator#next" do
+      subject do
+        cedar = authorizer
+        args = [request, policy_set, entities]
+        Enumerator.new { |yielder| yielder << cedar.authorized?(*args) }.next
+      end
+
+      it { is_expected.to be_truthy }
+    end
   end
 
   describe "with a context Cedar cannot read" do

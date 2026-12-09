@@ -5,7 +5,10 @@ use magnus::{
     Error, Module, Object, RHash, RModule, Ruby, Symbol, Value,
 };
 
-use crate::{policy_set::RPolicySet, schema::RSchema, validation_result::RValidationResult};
+use crate::{
+    policy_set::RPolicySet, schema::RSchema, stack::with_cedar_stack,
+    validation_result::RValidationResult,
+};
 
 #[magnus::wrap(class = "CedarPolicy::Validator")]
 pub struct RValidator(Validator);
@@ -25,7 +28,8 @@ impl RValidator {
             None => ValidationMode::Strict,
         };
 
-        Ok(rb_self.0.validate(&policy_set.borrow(), mode).into())
+        let policy_set = policy_set.borrow();
+        Ok(with_cedar_stack(|| rb_self.0.validate(&policy_set, mode)).into())
     }
 }
 

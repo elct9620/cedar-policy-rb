@@ -1,4 +1,4 @@
-use crate::{error::ENTITIES_ERROR, json, schema::RSchema, CEDAR_POLICY};
+use crate::{error::ENTITIES_ERROR, json, schema::RSchema, stack::with_cedar_stack, CEDAR_POLICY};
 use cedar_policy::Entities;
 use magnus::{
     value::{Lazy, ReprValue},
@@ -27,11 +27,12 @@ impl TryConvert for EntitiesWrapper {
                 let schema = schema_of(&handle, value)?;
                 let value: Value = value.funcall_public("to_ary", ())?;
                 let json = json::dump(&handle, value)?;
-                Ok(Self(
-                    Entities::from_json_str(&json, schema.map(Into::into)).map_err(|e| {
-                        Error::new(handle.get_inner(&ENTITIES_ERROR), e.to_string())
-                    })?,
-                ))
+                let entities = with_cedar_stack(|| {
+                    Entities::from_json_str(&json, schema.map(Into::into))
+                        .map_err(|e| e.to_string())
+                })
+                .map_err(|message| Error::new(handle.get_inner(&ENTITIES_ERROR), message))?;
+                Ok(Self(entities))
             }
             Err(e) => Err(e),
             Ok(false) => Err(Error::new(

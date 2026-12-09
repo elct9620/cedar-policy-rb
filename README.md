@@ -265,6 +265,8 @@ policy.annotations # => {"id" => "AdminCanView"}
 
 > The `#[]` method, also named `#policy`, returns `nil` when the policy is not found.
 
+> Authorizing gives the same decision in any thread or fiber, Alpine (musl) included. One limit remains: inside a Fiber started from a Thread other than the main one, a policy nested hundreds of levels deep can overflow the Fiber's stack and crash the process instead of failing with `recursion limit reached`.
+
 ### Validator
 
 Check the policies against a schema before authorizing with them. Cedar validates in strict mode by default and reports each problem with the policy it belongs to.

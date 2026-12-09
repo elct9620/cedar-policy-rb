@@ -16,6 +16,18 @@ RSpec.describe CedarPolicy::Validator do
   it { is_expected.to be_passed }
   it { is_expected.to have_attributes(errors: [], warnings: []) }
 
+  context "when called inside a Fiber" do
+    subject(:result) do
+      cedar = validator
+      policy_set = CedarPolicy::PolicySet.new(policy)
+      Fiber.new { cedar.validate(policy_set) }.resume
+    end
+
+    let(:policy) { 'permit(principal, action == Action::"view", resource) when { 1 < "2" };' }
+
+    it { is_expected.not_to be_passed }
+  end
+
   context "when a policy refers to an undeclared entity type" do
     let(:policy) { 'permit(principal == Admin::"alice", action == Action::"view", resource);' }
 

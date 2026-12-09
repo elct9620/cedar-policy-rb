@@ -200,6 +200,7 @@ dependencies = [
  "magnus",
  "rb-sys",
  "serde_json",
+ "stacker",
 ]
 
 [[package]]

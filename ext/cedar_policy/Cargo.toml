@@ -14,3 +14,4 @@ cedar-policy = { version = "4.11.0", features = ["permissive-validate"] }
 magnus = "0.9.4"
 rb-sys = { version = ">=0.9.113", features = ["stable-api-compiled-fallback"] }
 serde_json = "1.0"
+stacker = "0.1"

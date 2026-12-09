@@ -3,6 +3,7 @@ use magnus::{function, method, Error, Module, Object, RModule, Ruby};
 
 use crate::{
     entities::EntitiesWrapper, policy_set::RPolicySet, request::RRequest, response::RResponse,
+    stack::with_cedar_stack,
 };
 
 #[magnus::wrap(class = "CedarPolicy::Authorizer")]
@@ -19,10 +20,10 @@ impl RAuthorizer {
         policy: &RPolicySet,
         entities: EntitiesWrapper,
     ) -> bool {
-        self.0
-            .is_authorized(request.into(), &policy.borrow(), &entities.into())
-            .decision()
-            == Decision::Allow
+        let (policy, entities) = (policy.borrow(), entities.into());
+        let response =
+            with_cedar_stack(|| self.0.is_authorized(request.into(), &policy, &entities));
+        response.decision() == Decision::Allow
     }
 
     fn authorize(
@@ -31,9 +32,8 @@ impl RAuthorizer {
         policy: &RPolicySet,
         entities: EntitiesWrapper,
     ) -> RResponse {
-        self.0
-            .is_authorized(request.into(), &policy.borrow(), &entities.into())
-            .into()
+        let (policy, entities) = (policy.borrow(), entities.into());
+        with_cedar_stack(|| self.0.is_authorized(request.into(), &policy, &entities)).into()
     }
 }
 

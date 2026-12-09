@@ -13,6 +13,7 @@ mod policy_set;
 mod request;
 mod response;
 mod schema;
+mod stack;
 mod template;
 mod utils;
 mod validation_result;

@@ -1,4 +1,4 @@
-use crate::{error::CONTEXT_ERROR, json, CEDAR_POLICY};
+use crate::{error::CONTEXT_ERROR, json, stack::with_cedar_stack, CEDAR_POLICY};
 use cedar_policy::{Context, EntityUid, Schema};
 use magnus::{
     value::{Lazy, ReprValue},
@@ -41,8 +41,8 @@ impl ContextWrapper {
         ruby: &Ruby,
         schema: Option<(&Schema, &EntityUid)>,
     ) -> Result<Context, Error> {
-        Context::from_json_str(&self.0, schema)
-            .map_err(|e| Error::new(ruby.get_inner(&CONTEXT_ERROR), e.to_string()))
+        with_cedar_stack(|| Context::from_json_str(&self.0, schema).map_err(|e| e.to_string()))
+            .map_err(|message| Error::new(ruby.get_inner(&CONTEXT_ERROR), message))
     }
 }
 

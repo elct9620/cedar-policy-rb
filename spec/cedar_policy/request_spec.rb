@@ -76,6 +76,16 @@ RSpec.describe CedarPolicy::Request do
 
     it { is_expected.to be_a(CedarPolicy::Request) }
 
+    context "when built inside a Fiber" do
+      subject(:request) do
+        args = [principal, action, resource, context]
+        options = { schema: schema }
+        Fiber.new { CedarPolicy::Request.new(*args, **options) }.resume
+      end
+
+      it { is_expected.to be_a(CedarPolicy::Request) }
+    end
+
     context "when the context refers to the principal" do
       let(:policy_set) { CedarPolicy::PolicySet.new("permit(principal, action, resource) when { context.owner == principal };") }
       let(:entities) { CedarPolicy::Entities.new([], schema: schema) }

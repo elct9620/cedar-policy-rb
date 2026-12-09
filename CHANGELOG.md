@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/elct9620/cedar-policy-rb/compare/v0.8.0...v0.8.1) (2026-12-09)
+
+
+### Performance Improvements
+
+* authorize without copying the policy set ([#165](https://github.com/elct9620/cedar-policy-rb/issues/165)) ([c3307d9](https://github.com/elct9620/cedar-policy-rb/commit/c3307d9822237b1b8dc8f0e4509e941baaeb07d4))
+* read diagnostics and entity UIDs without copying them ([de22267](https://github.com/elct9620/cedar-policy-rb/commit/de22267f3f44d91555b8bdb94cf5117a7f385615))
+
 ## [0.8.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.7.1...v0.8.0) (2026-12-08)
 
 

@@ -56,6 +56,49 @@ RSpec.describe CedarPolicy::Validator do
     end
   end
 
+  context "when a template is ill typed" do
+    let(:policy) do
+      'permit(principal == ?principal, action == Action::"view", resource) when { principal.name == "a" };'
+    end
+
+    it "returns the error with the template" do
+      expect(result.errors).to contain_exactly(
+        have_attributes(policy_id: "policy0", message: /attribute `name` on entity type `User` not found/)
+      )
+    end
+  end
+
+  context "when a template is linked" do
+    subject(:result) { validator.validate(policy_set) }
+
+    let(:policy_set) do
+      CedarPolicy::PolicySet.new('permit(principal == ?principal, action == Action::"view", resource);')
+                            .link("policy0", "linked", principal: { type: principal_type, id: "1" })
+    end
+
+    context "with an undeclared entity type" do
+      let(:principal_type) { "Agent" }
+
+      it "returns the error with the linked policy" do
+        expect(result.errors).to contain_exactly(
+          have_attributes(policy_id: "linked", message: /unrecognized entity type `Agent`/)
+        )
+      end
+    end
+
+    context "with an entity type the action does not apply to" do
+      let(:principal_type) { "Photo" }
+
+      it { is_expected.to be_passed }
+
+      it "returns the warning with the linked policy" do
+        expect(result.warnings).to contain_exactly(
+          have_attributes(policy_id: "linked", message: /unable to find an applicable action/)
+        )
+      end
+    end
+  end
+
   context "with an unknown mode" do
     subject(:result) { validator.validate(CedarPolicy::PolicySet.new(policy), mode: :partial) }
 

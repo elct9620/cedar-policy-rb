@@ -282,6 +282,8 @@ Pass `mode: :permissive` to allow policies that are well typed but outside the s
 CedarPolicy::Validator.new(schema).validate(policy_set, mode: :permissive)
 ```
 
+Templates are checked with their slots open, and each linked policy with the entities it links: an entity type the schema does not declare is an error, while one the action does not apply to is only a warning that the policy can never apply.
+
 > Each error in `#errors` and each warning in `#warnings` has `#policy_id` and `#message`. A warning, such as a policy that can never apply, does not fail the validation.
 
 ### Errors

@@ -39,12 +39,19 @@ pub static REQUEST_VALIDATION_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
         .unwrap()
 });
 
+pub static POLICY_SET_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
+    ruby.get_inner(&CEDAR_POLICY)
+        .define_error("PolicySetError", ruby.get_inner(&ERROR))
+        .unwrap()
+});
+
 pub fn init(ruby: &Ruby) -> Result<(), Error> {
     Lazy::force(&PARSE_ERROR, ruby);
     Lazy::force(&SCHEMA_ERROR, ruby);
     Lazy::force(&ENTITIES_ERROR, ruby);
     Lazy::force(&CONTEXT_ERROR, ruby);
     Lazy::force(&REQUEST_VALIDATION_ERROR, ruby);
+    Lazy::force(&POLICY_SET_ERROR, ruby);
 
     Ok(())
 }

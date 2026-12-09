@@ -399,5 +399,28 @@ RSpec.describe CedarPolicy::Request do
       it { is_expected.to have_attributes(diagnostics: have_attributes(reason: ["policy1"])) }
       it { expect(policy_set["policy1"]).to have_attributes(annotations: { "id" => "AllowAll" }) }
     end
+
+    describe "when the policy set is built from several documents" do
+      let(:documents) do
+        {
+          "reader" => "permit(principal, action == Action::\"view\", resource);",
+          "guard" => <<~POLICY
+            permit(principal, action == Action::"edit", resource);
+            forbid(principal, action == Action::"view", resource) when { context.blocked };
+          POLICY
+        }
+      end
+      let(:ctx) { CedarPolicy::Context.new({ blocked: true }) }
+      let(:policy_set) do
+        documents.each_with_object(CedarPolicy::PolicySet.new) do |(name, source), set|
+          CedarPolicy::PolicySet.new(source).each_with_index do |policy, index|
+            set.add(policy.with_id("#{name}##{index}"))
+          end
+        end
+      end
+
+      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::DENY) }
+      it { is_expected.to have_attributes(diagnostics: have_attributes(reason: ["guard#1"])) }
+    end
   end
 end

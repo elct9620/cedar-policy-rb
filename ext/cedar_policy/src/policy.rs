@@ -47,6 +47,18 @@ impl From<&Policy> for RPolicy {
     }
 }
 
+impl From<Policy> for RPolicy {
+    fn from(policy: Policy) -> Self {
+        RPolicy(policy)
+    }
+}
+
+impl From<&RPolicy> for Policy {
+    fn from(policy: &RPolicy) -> Self {
+        policy.0.clone()
+    }
+}
+
 pub fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.get_inner(&CEDAR_POLICY);
     let class = module.define_class("Policy", ruby.class_object())?;

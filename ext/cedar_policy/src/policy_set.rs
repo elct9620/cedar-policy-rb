@@ -9,7 +9,10 @@ use magnus::{
     Object, RModule, Ruby, Value,
 };
 
-use crate::{error::PARSE_ERROR, policy::RPolicy};
+use crate::{
+    error::{PARSE_ERROR, POLICY_SET_ERROR},
+    policy::RPolicy,
+};
 
 #[magnus::wrap(class = "CedarPolicy::PolicySet")]
 pub struct RPolicySet(RefCell<PolicySet>);
@@ -63,6 +66,26 @@ impl RPolicySet {
         Ok(rb_self.as_value())
     }
 
+    fn add(ruby: &Ruby, rb_self: Obj<Self>, policy: &RPolicy) -> Result<Obj<Self>, Error> {
+        rb_self.check_frozen()?;
+        rb_self
+            .0
+            .borrow_mut()
+            .add(policy.into())
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))?;
+        Ok(rb_self)
+    }
+
+    fn remove(ruby: &Ruby, rb_self: Obj<Self>, id: String) -> Result<RPolicy, Error> {
+        rb_self.check_frozen()?;
+        rb_self
+            .0
+            .borrow_mut()
+            .remove_static(PolicyId::new(id))
+            .map(RPolicy::from)
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))
+    }
+
     fn policy(&self, id: String) -> Option<RPolicy> {
         self.0
             .borrow()
@@ -85,6 +108,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("from_json", function!(RPolicySet::from_json, 1))?;
     class.include_module(ruby.module_enumerable())?;
     class.define_method("each", method!(RPolicySet::each, 0))?;
+    class.define_method("add", method!(RPolicySet::add, 1))?;
+    class.define_method("remove", method!(RPolicySet::remove, 1))?;
     class.define_method("empty?", method!(RPolicySet::is_empty, 0))?;
     class.define_method("policy", method!(RPolicySet::policy, 1))?;
     class.define_method("[]", method!(RPolicySet::policy, 1))?;

@@ -92,6 +92,97 @@ RSpec.describe CedarPolicy::PolicySet do
     end
 
     it { is_expected.to be_a(Enumerable) }
+
+    it "visits only the policies present when it starts" do
+      visited = []
+      policy_set.each do |policy|
+        visited << policy.id
+        policy_set.add(policy.with_id("#{policy.id}-copy"))
+      end
+      expect(visited).to eq(%w[policy0 policy1])
+    end
+
+    it "skips a policy removed while it walks" do
+      visited = []
+      policy_set.each do |policy|
+        visited << policy.id
+        policy_set.remove("policy1") if policy.id == "policy0"
+      end
+      expect(visited).to eq(["policy0"])
+    end
+  end
+
+  describe "#add" do
+    subject(:policy_set) { CedarPolicy::PolicySet.new }
+
+    let(:policy) { CedarPolicy::Policy.new("permit (principal, action, resource);", id: "AllowAll") }
+
+    it "returns the policy set" do
+      expect(policy_set.add(policy)).to be(policy_set)
+    end
+
+    it "makes the policy findable by its id" do
+      policy_set.add(policy)
+      expect(policy_set["AllowAll"]).to have_attributes(id: "AllowAll")
+    end
+
+    context "when the id is already in the set" do
+      before { policy_set.add(policy) }
+
+      it { expect { policy_set.add(policy) }.to raise_error(CedarPolicy::PolicySetError, /AllowAll/) }
+    end
+
+    context "when the policy is linked to a template" do
+      let(:policy) do
+        json = JSON.generate(
+          staticPolicies: {},
+          templates: {
+            Template: {
+              effect: "permit",
+              principal: { op: "==", slot: "?principal" },
+              action: { op: "All" },
+              resource: { op: "All" },
+              conditions: []
+            }
+          },
+          templateLinks: [
+            { templateId: "Template", newId: "Linked", values: { "?principal" => { type: "User", id: "1" } } }
+          ]
+        )
+        CedarPolicy::PolicySet.from_json(json)["Linked"]
+      end
+
+      it { expect { policy_set.add(policy) }.to raise_error(CedarPolicy::PolicySetError) }
+    end
+
+    context "when the policy set is frozen" do
+      before { policy_set.freeze }
+
+      it { expect { policy_set.add(policy) }.to raise_error(FrozenError) }
+    end
+  end
+
+  describe "#remove" do
+    subject(:policy_set) { CedarPolicy::PolicySet.new("permit (principal, action, resource);") }
+
+    it "returns the removed policy" do
+      expect(policy_set.remove("policy0")).to have_attributes(id: "policy0")
+    end
+
+    it "takes the policy out of the set" do
+      policy_set.remove("policy0")
+      expect(policy_set).to be_empty
+    end
+
+    context "when the id is not in the set" do
+      it { expect { policy_set.remove("missing") }.to raise_error(CedarPolicy::PolicySetError, /missing/) }
+    end
+
+    context "when the policy set is frozen" do
+      before { policy_set.freeze }
+
+      it { expect { policy_set.remove("policy0") }.to raise_error(FrozenError) }
+    end
   end
 
   describe "#policy" do

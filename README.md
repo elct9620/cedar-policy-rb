@@ -42,7 +42,57 @@ policy_set = CedarPolicy::PolicySet.from_json(File.read("policies.json"))
 
 Both raise `CedarPolicy::ParseError` when the policies are invalid.
 
-> Currently, the single policy is not supported.
+A `PolicySet` is `Enumerable` over its policies, in the order of the source. `Policy#id` is the ID Cedar uses in `Diagnostics#reason`; parsed policies get `policy0`, `policy1`, and so on, while an `@id` annotation stays in `Policy#annotations`.
+
+```ruby
+policy_set.map(&:id)                                 # => ["policy0"]
+policy_set.map { |policy| policy.annotations["id"] } # => ["AdminCanView"]
+```
+
+The block may add or remove policies while it walks: it visits the policies present when it starts, skipping any removed meanwhile.
+
+Add or remove a policy in place. Both raise `CedarPolicy::PolicySetError` when Cedar refuses the change, such as an ID already in the set or one not in it, and `FrozenError` once the set is frozen.
+
+```ruby
+policy_set.add(policy)        # => policy_set
+policy_set.remove("policy0")  # => the removed CedarPolicy::Policy
+```
+
+To combine several documents in one set, give each policy an ID that names its document, so `Diagnostics#reason` points back to it:
+
+```ruby
+combined = CedarPolicy::PolicySet.new
+documents.each do |name, source|
+  CedarPolicy::PolicySet.new(source).each_with_index do |policy, index|
+    combined.add(policy.with_id("#{name}##{index}"))
+  end
+end
+```
+
+### Policy
+
+Parse a single static policy from the Cedar Language or the [JSON policy format](https://docs.cedarpolicy.com/policies/json-format.html), optionally with its ID; without one, Cedar picks the ID. A source with more than one policy, or a template, raises `CedarPolicy::ParseError`.
+
+```ruby
+policy = CedarPolicy::Policy.new(<<~POLICY, id: "AdminCanView")
+  permit(principal in Role::"Admin", action == Action::"view", resource);
+POLICY
+policy = CedarPolicy::Policy.from_json(File.read("policy.json"), id: "AdminCanView")
+
+policy.id                       # => "AdminCanView"
+policy.with_id("admin#0").id    # => "admin#0", a copy; the original keeps its ID
+```
+
+Read the entities a policy names, in its scope and its conditions, and its principal scope:
+
+```ruby
+policy.entity_literals
+# => [Action::"view", Role::"Admin"]
+policy.principal_constraint
+# => #<data CedarPolicy::PrincipalConstraint operator=:in, entity_type=nil, entity=Role::"Admin">
+```
+
+The `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`.
 
 ### Schema
 
@@ -192,7 +242,7 @@ CedarPolicy::Validator.new(schema).validate(policy_set, mode: :permissive)
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built: `ParseError` for policies and entity IDs, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies and entity IDs, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
 A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
 

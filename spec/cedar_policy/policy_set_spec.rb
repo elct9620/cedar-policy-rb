@@ -70,6 +70,30 @@ RSpec.describe CedarPolicy::PolicySet do
     end
   end
 
+  describe "#each" do
+    subject(:policy_set) { CedarPolicy::PolicySet.new(policy_str) }
+
+    let(:policy_str) do
+      <<~POLICY
+        permit (principal, action, resource);
+        forbid (principal, action, resource);
+      POLICY
+    end
+
+    it "yields each policy in the order of the source" do
+      expect { |block| policy_set.each(&block) }.to yield_successive_args(
+        have_attributes(id: "policy0"), have_attributes(id: "policy1")
+      )
+    end
+
+    it "returns an enumerator without a block" do
+      expect(policy_set.each.with_index.map { |policy, index| [policy.id, index] })
+        .to eq([["policy0", 0], ["policy1", 1]])
+    end
+
+    it { is_expected.to be_a(Enumerable) }
+  end
+
   describe "#policy" do
     subject { CedarPolicy::PolicySet.new(policy_str).policy("policy0") }
 

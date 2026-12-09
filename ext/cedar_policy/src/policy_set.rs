@@ -4,7 +4,10 @@ use std::{
 };
 
 use cedar_policy::{ParseErrors, PolicyId, PolicySet};
-use magnus::{function, method, scan_args::scan_args, Error, Module, Object, RModule, Ruby, Value};
+use magnus::{
+    function, method, scan_args::scan_args, typed_data::Obj, value::ReprValue, Error, Module,
+    Object, RModule, Ruby, Value,
+};
 
 use crate::{error::PARSE_ERROR, policy::RPolicy};
 
@@ -37,6 +40,29 @@ impl RPolicySet {
         self.0.borrow().is_empty()
     }
 
+    /// Walks the IDs present when it starts and copies each policy only as it yields, so
+    /// `first` or `find` stop early, and the block may change the set: a policy removed
+    /// meanwhile is skipped, and one added is not visited.
+    fn each(ruby: &Ruby, rb_self: Obj<Self>) -> Result<Value, Error> {
+        if !ruby.block_given() {
+            return Ok(rb_self.enumeratorize("each", ()).as_value());
+        }
+
+        let ids: Vec<PolicyId> = rb_self
+            .0
+            .borrow()
+            .policies()
+            .map(|policy| policy.id().clone())
+            .collect();
+        for id in ids {
+            let policy = rb_self.0.borrow().policy(&id).map(RPolicy::from);
+            if let Some(policy) = policy {
+                ruby.yield_value::<RPolicy, Value>(policy)?;
+            }
+        }
+        Ok(rb_self.as_value())
+    }
+
     fn policy(&self, id: String) -> Option<RPolicy> {
         self.0
             .borrow()
@@ -57,6 +83,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     let class = module.define_class("PolicySet", ruby.class_object())?;
     class.define_singleton_method("new", function!(RPolicySet::new, -1))?;
     class.define_singleton_method("from_json", function!(RPolicySet::from_json, 1))?;
+    class.include_module(ruby.module_enumerable())?;
+    class.define_method("each", method!(RPolicySet::each, 0))?;
     class.define_method("empty?", method!(RPolicySet::is_empty, 0))?;
     class.define_method("policy", method!(RPolicySet::policy, 1))?;
     class.define_method("[]", method!(RPolicySet::policy, 1))?;

@@ -86,6 +86,12 @@ impl From<&Template> for RTemplate {
     }
 }
 
+impl From<Template> for RTemplate {
+    fn from(template: Template) -> Self {
+        RTemplate(template)
+    }
+}
+
 impl From<&RTemplate> for Template {
     fn from(template: &RTemplate) -> Self {
         template.0.clone()

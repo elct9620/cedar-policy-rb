@@ -433,4 +433,35 @@ RSpec.describe CedarPolicy::PolicySet do
 
     it { expect { policy_set.remove("linked") }.to raise_error(CedarPolicy::PolicySetError, /linked/) }
   end
+
+  describe "#remove_template" do
+    subject(:policy_set) { CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource);") }
+
+    it "returns the removed template" do
+      expect(policy_set.remove_template("policy0")).to have_attributes(id: "policy0")
+    end
+
+    it "takes the template out of the set" do
+      policy_set.remove_template("policy0")
+      expect(policy_set.templates).to eq([])
+    end
+
+    context "when a policy is linked to the template" do
+      before { policy_set.link("policy0", "linked", principal: CedarPolicy::EntityUid.new("Agent", "responder")) }
+
+      it { expect { policy_set.remove_template("policy0") }.to raise_error(CedarPolicy::PolicySetError, /policy0/) }
+    end
+
+    context "when the id is a static policy" do
+      subject(:policy_set) { CedarPolicy::PolicySet.new("permit (principal, action, resource);") }
+
+      it { expect { policy_set.remove_template("policy0") }.to raise_error(CedarPolicy::PolicySetError, /policy0/) }
+    end
+
+    context "when the policy set is frozen" do
+      before { policy_set.freeze }
+
+      it { expect { policy_set.remove_template("policy0") }.to raise_error(FrozenError) }
+    end
+  end
 end

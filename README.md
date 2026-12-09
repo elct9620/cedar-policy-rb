@@ -58,12 +58,13 @@ policy_set.add(policy)        # => policy_set
 policy_set.remove("policy0")  # => the removed CedarPolicy::Policy
 ```
 
-A template in the source stays out of the policies; read them with `#templates`, in the order of the source or of adding, or one by its ID with `#template`, and add one in place with `#add_template`, which raises like `#add`.
+A template in the source stays out of the policies; read them with `#templates`, in the order of the source or of adding, or one by its ID with `#template`, and add or remove one in place with `#add_template` and `#remove_template`, which raise like `#add` and `#remove`; a template still linked cannot be removed.
 
 ```ruby
-policy_set.templates                # => [#<CedarPolicy::Template>]
-policy_set.template("policy1")      # => CedarPolicy::Template, or nil
-policy_set.add_template(template)   # => policy_set
+policy_set.templates                  # => [#<CedarPolicy::Template>]
+policy_set.template("policy1")        # => CedarPolicy::Template, or nil
+policy_set.add_template(template)     # => policy_set
+policy_set.remove_template("policy1") # => the removed CedarPolicy::Template
 ```
 
 Link a template to fill its `?principal` and `?resource` slots, each an `EntityUid` or a `{ type:, id: }` hash, where `nil` counts as not given; the linked policy joins the policies under the new ID. Remove it with `#unlink`, since `#remove` takes only a static policy. Both raise `CedarPolicy::PolicySetError` when Cedar refuses, such as a slot left unfilled or an ID already in the set.

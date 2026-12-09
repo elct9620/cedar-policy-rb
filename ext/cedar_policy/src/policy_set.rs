@@ -157,6 +157,16 @@ impl RPolicySet {
             .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))
     }
 
+    fn remove_template(ruby: &Ruby, rb_self: Obj<Self>, id: String) -> Result<RTemplate, Error> {
+        rb_self.check_frozen()?;
+        rb_self
+            .0
+            .borrow_mut()
+            .remove_template(PolicyId::new(id))
+            .map(RTemplate::from)
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))
+    }
+
     fn templates(ruby: &Ruby, rb_self: &Self) -> RArray {
         let templates: Vec<RTemplate> = rb_self
             .0
@@ -195,6 +205,7 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_method("policy", method!(RPolicySet::policy, 1))?;
     class.define_method("[]", method!(RPolicySet::policy, 1))?;
     class.define_method("add_template", method!(RPolicySet::add_template, 1))?;
+    class.define_method("remove_template", method!(RPolicySet::remove_template, 1))?;
     class.define_method("templates", method!(RPolicySet::templates, 0))?;
     class.define_method("template", method!(RPolicySet::template, 1))?;
     class.define_method("link", method!(RPolicySet::link, -1))?;

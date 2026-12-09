@@ -40,7 +40,7 @@ impl RSchema {
     }
 
     fn warnings(ruby: &Ruby, rb_self: &Self) -> RArray {
-        ruby.ary_from_iter(rb_self.warnings.iter().cloned().map(SchemaWarningWrapper))
+        ruby.ary_from_iter(rb_self.warnings.iter().map(SchemaWarningWrapper))
     }
 }
 
@@ -50,9 +50,9 @@ impl<'a> From<&'a RSchema> for &'a Schema {
     }
 }
 
-struct SchemaWarningWrapper(SchemaWarning);
+struct SchemaWarningWrapper<'a>(&'a SchemaWarning);
 
-impl IntoValue for SchemaWarningWrapper {
+impl IntoValue for SchemaWarningWrapper<'_> {
     fn into_value_with(self, handle: &Ruby) -> Value {
         new_diagnostic(
             handle,

@@ -2,7 +2,7 @@ use crate::{error::PARSE_ERROR, json, CEDAR_POLICY};
 use cedar_policy::EntityUid;
 use magnus::{
     value::{Lazy, ReprValue},
-    Class, Error, IntoValue, Module, RClass, Ruby, TryConvert, Value,
+    Class, Error, Module, RClass, Ruby, TryConvert, Value,
 };
 
 static ENTITY_UID: Lazy<RClass> = Lazy::new(|ruby| {
@@ -13,25 +13,9 @@ static ENTITY_UID: Lazy<RClass> = Lazy::new(|ruby| {
 
 pub struct EntityUidWrapper(EntityUid);
 
-impl EntityUidWrapper {
-    pub fn new(uid: EntityUid) -> Self {
-        Self(uid)
-    }
-}
-
 impl From<EntityUidWrapper> for EntityUid {
     fn from(value: EntityUidWrapper) -> EntityUid {
         value.0
-    }
-}
-
-impl IntoValue for EntityUidWrapper {
-    fn into_value_with(self, handle: &Ruby) -> Value {
-        let type_name = self.0.type_name().to_string();
-        let id = self.0.id().escaped().to_string();
-        let class = handle.get_inner(&ENTITY_UID);
-
-        class.new_instance((type_name, id)).unwrap()
     }
 }
 
@@ -61,7 +45,12 @@ impl TryConvert for EntityUidWrapper {
 
 pub fn to_euid_value(euid: &EntityUid) -> Value {
     let ruby = Ruby::get().expect("to_euid_value() can only be called from a Ruby thread");
-    EntityUidWrapper::new(euid.clone()).into_value_with(&ruby)
+    let type_name = euid.type_name().to_string();
+    let id = euid.id().escaped().to_string();
+
+    ruby.get_inner(&ENTITY_UID)
+        .new_instance((type_name, id))
+        .unwrap()
 }
 
 pub fn init(ruby: &Ruby) -> Result<(), Error> {

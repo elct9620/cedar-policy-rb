@@ -28,13 +28,7 @@ impl RValidationResult {
     }
 
     fn errors(ruby: &Ruby, rb_self: &Self) -> RArray {
-        ruby.ary_from_iter(
-            rb_self
-                .0
-                .validation_errors()
-                .cloned()
-                .map(ValidationErrorWrapper),
-        )
+        ruby.ary_from_iter(rb_self.0.validation_errors().map(ValidationErrorWrapper))
     }
 
     fn warnings(ruby: &Ruby, rb_self: &Self) -> RArray {
@@ -42,7 +36,6 @@ impl RValidationResult {
             rb_self
                 .0
                 .validation_warnings()
-                .cloned()
                 .map(ValidationWarningWrapper),
         )
     }
@@ -54,9 +47,9 @@ impl From<ValidationResult> for RValidationResult {
     }
 }
 
-struct ValidationErrorWrapper(ValidationError);
+struct ValidationErrorWrapper<'a>(&'a ValidationError);
 
-impl IntoValue for ValidationErrorWrapper {
+impl IntoValue for ValidationErrorWrapper<'_> {
     fn into_value_with(self, handle: &Ruby) -> Value {
         new_diagnostic(
             handle,
@@ -69,9 +62,9 @@ impl IntoValue for ValidationErrorWrapper {
     }
 }
 
-struct ValidationWarningWrapper(ValidationWarning);
+struct ValidationWarningWrapper<'a>(&'a ValidationWarning);
 
-impl IntoValue for ValidationWarningWrapper {
+impl IntoValue for ValidationWarningWrapper<'_> {
     fn into_value_with(self, handle: &Ruby) -> Value {
         new_diagnostic(
             handle,

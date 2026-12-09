@@ -19,7 +19,7 @@ impl RDiagnostics {
     }
 
     fn errors(ruby: &Ruby, rb_self: &Self) -> RArray {
-        ruby.ary_from_iter(rb_self.0.errors().cloned().map(AuthorizationErrorWrapper))
+        ruby.ary_from_iter(rb_self.0.errors().map(AuthorizationErrorWrapper))
     }
 }
 
@@ -29,11 +29,11 @@ impl From<&Diagnostics> for RDiagnostics {
     }
 }
 
-struct AuthorizationErrorWrapper(AuthorizationError);
+struct AuthorizationErrorWrapper<'a>(&'a AuthorizationError);
 
-impl IntoValue for AuthorizationErrorWrapper {
+impl IntoValue for AuthorizationErrorWrapper<'_> {
     fn into_value_with(self, handle: &Ruby) -> Value {
-        let policy_id = match &self.0 {
+        let policy_id = match self.0 {
             AuthorizationError::PolicyEvaluationError(e) => e.policy_id().to_string(),
         };
         new_diagnostic(

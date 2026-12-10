@@ -113,6 +113,13 @@ policy.id                       # => "AdminCanView"
 policy.with_id("admin#0").id    # => "admin#0", a copy; the original keeps its ID
 ```
 
+Write a policy back as Cedar text with `#to_cedar`, which answers `nil` where the text cannot stand for it, such as a policy linked to a template. `#to_s` always answers text to read, the source as written where there is one, with the slots filled for a linked policy. `Template` and `PolicySet` answer both the same way; to restore a policy set with its IDs, templates, and links, use `#to_json`.
+
+```ruby
+policy.to_cedar # => "permit(principal in Role::\"Admin\", action == Action::\"view\", resource);\n"
+policy.to_s     # => the same text, as it was parsed from it
+```
+
 Read whether a policy permits or forbids, and whether it has a `when` or `unless` clause:
 
 ```ruby

@@ -103,6 +103,35 @@ RSpec.describe CedarPolicy::Policy do
     it { expect(JSON.parse(JSON.generate([policy]))).to eq([policy.as_json]) }
   end
 
+  describe "#to_cedar" do
+    let(:source) { "permit (principal, action, resource) when { principal.age > 18 };" }
+
+    context "when the policy is parsed from text" do
+      subject(:policy) { described_class.new(source) }
+
+      it { expect(policy.to_cedar).to eq(source) }
+      it { expect(policy.to_s).to eq(policy.to_cedar) }
+    end
+
+    context "when the policy is parsed from JSON" do
+      subject(:policy) { described_class.from_json(described_class.new(source).to_json) }
+
+      it { expect { described_class.new(policy.to_cedar) }.not_to raise_error }
+      it { expect(described_class.new(policy.to_s).as_json).to eq(policy.as_json) }
+    end
+
+    context "when the policy is linked to a template" do
+      subject(:policy) do
+        CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource);")
+                              .link("policy0", "alice", principal: CedarPolicy::EntityUid.new("User", "alice"))
+                              .policy("alice")
+      end
+
+      it { expect(policy.to_cedar).to be_nil }
+      it { expect(policy.to_s).to eq('permit(principal == User::"alice", action, resource);') }
+    end
+  end
+
   describe "#with_id" do
     subject(:policy) { described_class.new("@id(\"AllowAll\") permit (principal, action, resource);") }
 

@@ -73,6 +73,10 @@ impl RTemplate {
         json::load(ruby, &json)
     }
 
+    fn to_cedar(&self) -> String {
+        with_parser_stack(|| self.0.to_cedar())
+    }
+
     fn id(&self) -> String {
         self.0.id().to_string()
     }
@@ -146,6 +150,8 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_singleton_method("from_json", function!(RTemplate::from_json, -1))?;
     json::include_serializable(ruby, class)?;
     class.define_method("as_json", method!(RTemplate::as_json, -1))?;
+    class.define_method("to_cedar", method!(RTemplate::to_cedar, 0))?;
+    class.define_method("to_s", method!(RTemplate::to_cedar, 0))?;
     class.define_method("id", method!(RTemplate::id, 0))?;
     class.define_method("annotations", method!(RTemplate::annotations, 0))?;
     class.define_method("with_id", method!(RTemplate::with_id, 1))?;

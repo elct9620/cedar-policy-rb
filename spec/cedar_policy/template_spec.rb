@@ -95,6 +95,15 @@ RSpec.describe CedarPolicy::Template do
     it { expect(described_class.from_json(template.to_json).as_json).to eq(template.as_json) }
   end
 
+  describe "#to_cedar" do
+    subject(:template) { described_class.new(source) }
+
+    let(:source) { "permit (principal == ?principal, action, resource);" }
+
+    it { expect(template.to_cedar).to eq(source) }
+    it { expect(template.to_s).to eq(source) }
+  end
+
   describe "#with_id" do
     subject(:template) { described_class.new("@id(\"Owner\") permit (principal == ?principal, action, resource);") }
 

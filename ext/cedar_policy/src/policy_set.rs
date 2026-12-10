@@ -70,6 +70,16 @@ impl RPolicySet {
         json::load(ruby, &json)
     }
 
+    fn to_cedar(&self) -> Option<String> {
+        let set = self.0.borrow();
+        with_parser_stack(|| set.to_cedar())
+    }
+
+    fn to_s(&self) -> String {
+        let set = self.0.borrow();
+        with_parser_stack(|| set.to_string())
+    }
+
     pub fn borrow(&self) -> Ref<'_, PolicySet> {
         self.0.borrow()
     }
@@ -221,6 +231,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.include_module(ruby.module_enumerable())?;
     json::include_serializable(ruby, class)?;
     class.define_method("as_json", method!(RPolicySet::as_json, -1))?;
+    class.define_method("to_cedar", method!(RPolicySet::to_cedar, 0))?;
+    class.define_method("to_s", method!(RPolicySet::to_s, 0))?;
     class.define_method("each", method!(RPolicySet::each, 0))?;
     class.define_method("add", method!(RPolicySet::add, 1))?;
     class.define_method("remove", method!(RPolicySet::remove, 1))?;

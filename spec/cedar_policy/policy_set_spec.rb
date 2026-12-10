@@ -111,6 +111,22 @@ RSpec.describe CedarPolicy::PolicySet do
     it { expect(restored["alice"]).to have_attributes(template_id: "policy1", template_links: { principal: alice }) }
   end
 
+  describe "#to_cedar" do
+    subject(:policy_set) do
+      described_class.new("permit (principal, action, resource); permit (principal == ?principal, action, resource);")
+    end
+
+    it { expect(described_class.new(policy_set.to_cedar).map(&:id)).to eq(policy_set.map(&:id)) }
+    it { expect(policy_set.to_s).to be_a(String) }
+
+    context "when a policy is linked to a template" do
+      before { policy_set.link("policy1", "alice", principal: CedarPolicy::EntityUid.new("User", "alice")) }
+
+      it { expect(policy_set.to_cedar).to be_nil }
+      it { expect(policy_set.to_s).to include('permit(principal == User::"alice", action, resource);') }
+    end
+  end
+
   describe "#each" do
     subject(:policy_set) { CedarPolicy::PolicySet.new(policy_str) }
 

@@ -59,6 +59,14 @@ impl RSchema {
     fn action_groups(ruby: &Ruby, rb_self: &Self) -> RArray {
         ruby.ary_from_iter(rb_self.schema.action_groups().map(to_euid_value))
     }
+
+    fn principals(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(rb_self.schema.principals().map(|name| name.to_string()))
+    }
+
+    fn resources(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(rb_self.schema.resources().map(|name| name.to_string()))
+    }
 }
 
 impl<'a> From<&'a RSchema> for &'a Schema {
@@ -87,6 +95,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_method("entity_types", method!(RSchema::entity_types, 0))?;
     class.define_method("actions", method!(RSchema::actions, 0))?;
     class.define_method("action_groups", method!(RSchema::action_groups, 0))?;
+    class.define_method("principals", method!(RSchema::principals, 0))?;
+    class.define_method("resources", method!(RSchema::resources, 0))?;
 
     Ok(())
 }

@@ -142,7 +142,16 @@ policy.resource_constraint
 # => #<data CedarPolicy::ResourceConstraint operator=:any, entity_type=nil, entity=nil>
 ```
 
-For the principal and the resource, the `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`. For the action, the `operator` is one of `:any`, `:eq` and `:in`, and `entities` lists the actions it names, so `action in Action::"view"` reads as `action in [Action::"view"]`.
+For the principal and the resource, the `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`. For the action, the `operator` is one of `:any`, `:eq` and `:in`, and `entities` lists the actions it names, so `action in Action::"view"` reads as `action in [Action::"view"]`. Match a scope by its fields:
+
+```ruby
+case policy.principal_constraint
+in { operator: :in, entity: } then entity # => Role::"Admin"
+in { operator: :any } then nil
+end
+
+policy.resource_constraint in { operator: :any } # => true
+```
 
 A policy linked to a template tells which template and which entities it came from; a static policy answers `nil` to both. The links take the keywords of `PolicySet#link`, in Cedar's slot order, so they link again as they are.
 

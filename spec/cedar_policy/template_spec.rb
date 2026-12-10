@@ -144,4 +144,60 @@ RSpec.describe CedarPolicy::Template do
       end
     end
   end
+
+  describe "#action_constraint" do
+    subject do
+      described_class.new("permit (principal == ?principal, #{scope}, resource);").action_constraint
+    end
+
+    let(:view) { CedarPolicy::EntityUid.new("Action", "view") }
+    let(:edit) { CedarPolicy::EntityUid.new("Action", "edit") }
+
+    {
+      "action" => [:any, []],
+      "action == Action::\"view\"" => [:eq, %i[view]],
+      "action in [Action::\"view\", Action::\"edit\"]" => [:in, %i[view edit]]
+    }.each do |source, (operator, entities)|
+      context "when the scope is `#{source}`" do
+        let(:scope) { source }
+
+        it do
+          expect(subject).to eq(
+            CedarPolicy::ActionConstraint.new(operator: operator, entities: entities.map { public_send(_1) })
+          )
+        end
+      end
+    end
+  end
+
+  describe "#resource_constraint" do
+    subject { described_class.new("permit (principal == ?principal, action, #{scope});").resource_constraint }
+
+    let(:folder) { CedarPolicy::EntityUid.new("Folder", "Shared") }
+
+    {
+      "resource" => [:any, nil, nil, false],
+      "resource == ?resource" => [:eq, nil, nil, true],
+      "resource == Folder::\"Shared\"" => [:eq, nil, :folder, false],
+      "resource in ?resource" => [:in, nil, nil, true],
+      "resource in Folder::\"Shared\"" => [:in, nil, :folder, false],
+      "resource is Document" => [:is, "Document", nil, false],
+      "resource is Document in ?resource" => [:is_in, "Document", nil, true],
+      "resource is Document in Folder::\"Shared\"" => [:is_in, "Document", :folder, false]
+    }.each do |source, (operator, entity_type, entity, slot)|
+      context "when the scope is `#{source}`" do
+        let(:scope) { source }
+
+        it do
+          expect(subject).to eq(
+            CedarPolicy::TemplateResourceConstraint.new(
+              operator: operator, entity_type: entity_type, entity: entity && public_send(entity)
+            )
+          )
+        end
+
+        it { is_expected.to have_attributes(slot?: slot) }
+      end
+    end
+  end
 end

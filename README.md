@@ -108,16 +108,20 @@ policy.forbid?               # => false
 policy.non_scope_constraint? # => false
 ```
 
-Read the entities a policy names, in its scope and its conditions, and its principal scope:
+Read the entities a policy names, in its scope and its conditions, and its scope:
 
 ```ruby
 policy.entity_literals
 # => [Action::"view", Role::"Admin"]
 policy.principal_constraint
 # => #<data CedarPolicy::PrincipalConstraint operator=:in, entity_type=nil, entity=Role::"Admin">
+policy.action_constraint
+# => #<data CedarPolicy::ActionConstraint operator=:eq, entities=[Action::"view"]>
+policy.resource_constraint
+# => #<data CedarPolicy::ResourceConstraint operator=:any, entity_type=nil, entity=nil>
 ```
 
-The `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`.
+For the principal and the resource, the `operator` is one of `:any`, `:eq`, `:in`, `:is` and `:is_in`; `entity_type` is set for `:is` and `:is_in`, and `entity` for `:eq`, `:in` and `:is_in`. For the action, the `operator` is one of `:any`, `:eq` and `:in`, and `entities` lists the actions it names, so `action in Action::"view"` reads as `action in [Action::"view"]`.
 
 A policy linked to a template tells which template and which entities it came from; a static policy answers `nil` to both. The links take the keywords of `PolicySet#link`, in Cedar's slot order, so they link again as they are.
 
@@ -145,9 +149,13 @@ template.non_scope_constraint? # => false
 template.principal_constraint
 # => #<data CedarPolicy::TemplatePrincipalConstraint operator=:eq, entity_type=nil, entity=nil>
 template.principal_constraint.slot? # => true
+template.action_constraint
+# => #<data CedarPolicy::ActionConstraint operator=:eq, entities=[Action::"view"]>
+template.resource_constraint
+# => #<data CedarPolicy::TemplateResourceConstraint operator=:any, entity_type=nil, entity=nil>
 ```
 
-The fields read as in `PrincipalConstraint`, except that `entity` is `nil` where the scope holds the `?principal` slot, and `#slot?` tells so.
+The fields read as on `Policy`, except that `entity` is `nil` where the principal or resource scope holds its slot, and `#slot?` tells so; the action scope holds no slot.
 
 ### Schema
 

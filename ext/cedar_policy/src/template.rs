@@ -1,14 +1,17 @@
 use std::collections::BTreeMap;
 
-use cedar_policy::{Effect, PolicyId, Template, TemplatePrincipalConstraint};
+use cedar_policy::{Effect, PolicyId, Template};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
-    value::ReprValue,
-    Error, Module, Object, RClass, RHash, Ruby, Symbol, Value,
+    Error, Module, Object, RHash, Ruby, Symbol, Value,
 };
 
-use crate::{entity_uid::to_euid_value, error::PARSE_ERROR, CEDAR_POLICY};
+use crate::{
+    constraint::{action_value, Scope},
+    error::PARSE_ERROR,
+    CEDAR_POLICY,
+};
 
 #[magnus::wrap(class = "CedarPolicy::Template")]
 pub struct RTemplate(Template);
@@ -76,26 +79,16 @@ impl RTemplate {
     }
 
     fn principal_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
-        let (operator, entity_type, entity) = match rb_self.0.principal_constraint() {
-            TemplatePrincipalConstraint::Any => ("any", None, None),
-            TemplatePrincipalConstraint::Eq(uid) => ("eq", None, uid),
-            TemplatePrincipalConstraint::In(uid) => ("in", None, uid),
-            TemplatePrincipalConstraint::Is(type_name) => ("is", Some(type_name), None),
-            TemplatePrincipalConstraint::IsIn(type_name, uid) => ("is_in", Some(type_name), uid),
-        };
-        let class: RClass = ruby
-            .get_inner(&CEDAR_POLICY)
-            .const_get("TemplatePrincipalConstraint")?;
+        Scope::from(rb_self.0.principal_constraint())
+            .into_value(ruby, "TemplatePrincipalConstraint")
+    }
 
-        // Data.new, not new_instance: Data#initialize takes keywords only
-        class.funcall(
-            "new",
-            (
-                ruby.to_symbol(operator),
-                entity_type.map(|type_name| type_name.to_string()),
-                entity.as_ref().map(to_euid_value),
-            ),
-        )
+    fn action_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
+        action_value(ruby, rb_self.0.action_constraint())
+    }
+
+    fn resource_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
+        Scope::from(rb_self.0.resource_constraint()).into_value(ruby, "TemplateResourceConstraint")
     }
 }
 
@@ -135,6 +128,14 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method(
         "principal_constraint",
         method!(RTemplate::principal_constraint, 0),
+    )?;
+    class.define_method(
+        "action_constraint",
+        method!(RTemplate::action_constraint, 0),
+    )?;
+    class.define_method(
+        "resource_constraint",
+        method!(RTemplate::resource_constraint, 0),
     )?;
 
     Ok(())

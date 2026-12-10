@@ -1,14 +1,18 @@
 use std::collections::BTreeMap;
 
-use cedar_policy::{Effect, Policy, PolicyId, PrincipalConstraint};
+use cedar_policy::{Effect, Policy, PolicyId};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
-    value::ReprValue,
-    Error, Module, Object, RArray, RClass, RHash, Ruby, Symbol, Value,
+    Error, Module, Object, RArray, RHash, Ruby, Symbol, Value,
 };
 
-use crate::{entity_uid::to_euid_value, error::PARSE_ERROR, CEDAR_POLICY};
+use crate::{
+    constraint::{action_value, Scope},
+    entity_uid::to_euid_value,
+    error::PARSE_ERROR,
+    CEDAR_POLICY,
+};
 
 #[magnus::wrap(class = "CedarPolicy::Policy")]
 pub struct RPolicy(Policy);
@@ -105,26 +109,15 @@ impl RPolicy {
     }
 
     fn principal_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
-        let (operator, entity_type, entity) = match rb_self.0.principal_constraint() {
-            PrincipalConstraint::Any => ("any", None, None),
-            PrincipalConstraint::Eq(uid) => ("eq", None, Some(uid)),
-            PrincipalConstraint::In(uid) => ("in", None, Some(uid)),
-            PrincipalConstraint::Is(type_name) => ("is", Some(type_name), None),
-            PrincipalConstraint::IsIn(type_name, uid) => ("is_in", Some(type_name), Some(uid)),
-        };
-        let class: RClass = ruby
-            .get_inner(&CEDAR_POLICY)
-            .const_get("PrincipalConstraint")?;
+        Scope::from(rb_self.0.principal_constraint()).into_value(ruby, "PrincipalConstraint")
+    }
 
-        // Data.new, not new_instance: Data#initialize takes keywords only
-        class.funcall(
-            "new",
-            (
-                ruby.to_symbol(operator),
-                entity_type.map(|type_name| type_name.to_string()),
-                entity.as_ref().map(to_euid_value),
-            ),
-        )
+    fn action_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
+        action_value(ruby, rb_self.0.action_constraint())
+    }
+
+    fn resource_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
+        Scope::from(rb_self.0.resource_constraint()).into_value(ruby, "ResourceConstraint")
     }
 }
 
@@ -168,6 +161,11 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method(
         "principal_constraint",
         method!(RPolicy::principal_constraint, 0),
+    )?;
+    class.define_method("action_constraint", method!(RPolicy::action_constraint, 0))?;
+    class.define_method(
+        "resource_constraint",
+        method!(RPolicy::resource_constraint, 0),
     )?;
 
     Ok(())

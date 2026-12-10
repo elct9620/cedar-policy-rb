@@ -133,6 +133,56 @@ RSpec.describe CedarPolicy::Policy do
     end
   end
 
+  describe "#action_constraint" do
+    subject { described_class.new("permit (principal, #{scope}, resource);").action_constraint }
+
+    let(:view) { CedarPolicy::EntityUid.new("Action", "view") }
+    let(:edit) { CedarPolicy::EntityUid.new("Action", "edit") }
+
+    {
+      "action" => [:any, []],
+      "action == Action::\"view\"" => [:eq, %i[view]],
+      "action in Action::\"view\"" => [:in, %i[view]],
+      "action in [Action::\"view\", Action::\"edit\"]" => [:in, %i[view edit]]
+    }.each do |source, (operator, entities)|
+      context "when the scope is `#{source}`" do
+        let(:scope) { source }
+
+        it do
+          expect(subject).to eq(
+            CedarPolicy::ActionConstraint.new(operator: operator, entities: entities.map { public_send(_1) })
+          )
+        end
+      end
+    end
+  end
+
+  describe "#resource_constraint" do
+    subject { described_class.new("permit (principal, action, #{scope});").resource_constraint }
+
+    let(:folder) { CedarPolicy::EntityUid.new("Folder", "Shared") }
+
+    {
+      "resource" => [:any, nil, nil],
+      "resource == Folder::\"Shared\"" => [:eq, nil, :folder],
+      "resource in Folder::\"Shared\"" => [:in, nil, :folder],
+      "resource is Document" => [:is, "Document", nil],
+      "resource is Document in Folder::\"Shared\"" => [:is_in, "Document", :folder]
+    }.each do |source, (operator, entity_type, entity)|
+      context "when the scope is `#{source}`" do
+        let(:scope) { source }
+
+        it do
+          expect(subject).to eq(
+            CedarPolicy::ResourceConstraint.new(
+              operator: operator, entity_type: entity_type, entity: entity && public_send(entity)
+            )
+          )
+        end
+      end
+    end
+  end
+
   describe "#effect" do
     subject(:policy) { described_class.new("#{effect} (principal, action, resource);") }
 

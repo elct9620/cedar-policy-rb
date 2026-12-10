@@ -5,11 +5,8 @@ use magnus::{
     Error, Module, RClass, Ruby, TryConvert, Value,
 };
 
-static ENTITIES: Lazy<RClass> = Lazy::new(|ruby| {
-    ruby.get_inner(&CEDAR_POLICY)
-        .define_class("Entities", ruby.class_object())
-        .unwrap()
-});
+static ENTITIES: Lazy<RClass> =
+    Lazy::new(|ruby| ruby.get_inner(&CEDAR_POLICY).const_get("Entities").unwrap());
 
 pub struct EntitiesWrapper(Entities);
 
@@ -52,9 +49,4 @@ fn schema_of(ruby: &Ruby, value: Value) -> Result<Option<&'static RSchema>, Erro
     }
 
     TryConvert::try_convert(value.funcall_public::<_, _, Value>("schema", ())?)
-}
-
-pub fn init(ruby: &Ruby) -> Result<(), Error> {
-    Lazy::force(&ENTITIES, ruby);
-    Ok(())
 }

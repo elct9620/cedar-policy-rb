@@ -7,7 +7,7 @@ use magnus::{
 
 static ENTITY_UID: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_class("EntityUid", ruby.class_object())
+        .const_get("EntityUid")
         .unwrap()
 });
 
@@ -51,10 +51,4 @@ pub fn to_euid_value(euid: &EntityUid) -> Value {
     ruby.get_inner(&ENTITY_UID)
         .new_instance((type_name, id))
         .unwrap()
-}
-
-pub fn init(ruby: &Ruby) -> Result<(), Error> {
-    Lazy::force(&ENTITY_UID, ruby);
-
-    Ok(())
 }

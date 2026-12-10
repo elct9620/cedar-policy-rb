@@ -1,21 +1,17 @@
 use cedar_policy::{ValidationError, ValidationResult, ValidationWarning};
-use magnus::{
-    method, value::Lazy, Attr, Error, IntoValue, Module, RArray, RClass, RModule, Ruby, Value,
-};
+use magnus::{method, value::Lazy, Error, IntoValue, Module, RArray, RClass, RModule, Ruby, Value};
 
 use crate::{utils::new_diagnostic, CEDAR_POLICY};
 
-/// A policy the validator rejects; the validation still completes and fails.
 static VALIDATION_ERROR: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_class("ValidationError", ruby.class_object())
+        .const_get("ValidationError")
         .unwrap()
 });
 
-/// A policy the validator flags without failing the validation.
 static VALIDATION_WARNING: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_class("ValidationWarning", ruby.class_object())
+        .const_get("ValidationWarning")
         .unwrap()
 });
 
@@ -82,12 +78,6 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_method("passed?", method!(RValidationResult::is_passed, 0))?;
     class.define_method("errors", method!(RValidationResult::errors, 0))?;
     class.define_method("warnings", method!(RValidationResult::warnings, 0))?;
-
-    for diagnostic in [&VALIDATION_ERROR, &VALIDATION_WARNING] {
-        let diagnostic = ruby.get_inner(diagnostic);
-        diagnostic.define_attr("policy_id", Attr::Read)?;
-        diagnostic.define_attr("message", Attr::Read)?;
-    }
 
     Ok(())
 }

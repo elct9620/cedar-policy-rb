@@ -1,12 +1,11 @@
 use cedar_policy::{AuthorizationError, Diagnostics};
-use magnus::{method, value::Lazy, Attr, Error, IntoValue, Module, RArray, RClass, Ruby, Value};
+use magnus::{method, value::Lazy, Error, IntoValue, Module, RArray, RClass, Ruby, Value};
 
 use crate::{utils::new_diagnostic, CEDAR_POLICY};
 
-/// A policy that failed to evaluate; Cedar skips it and the authorization still completes.
 static AUTHORIZATION_ERROR: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_class("AuthorizationError", ruby.class_object())
+        .const_get("AuthorizationError")
         .unwrap()
 });
 
@@ -49,10 +48,6 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     let class = module.define_class("Diagnostics", ruby.class_object())?;
     class.define_method("reason", method!(RDiagnostics::reason, 0))?;
     class.define_method("errors", method!(RDiagnostics::errors, 0))?;
-
-    let error = ruby.get_inner(&AUTHORIZATION_ERROR);
-    error.define_attr("policy_id", Attr::Read)?;
-    error.define_attr("message", Attr::Read)?;
 
     Ok(())
 }

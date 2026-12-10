@@ -14,6 +14,10 @@ require_relative "cedar_policy/template_principal_constraint"
 require_relative "cedar_policy/action_constraint"
 require_relative "cedar_policy/resource_constraint"
 require_relative "cedar_policy/template_resource_constraint"
+require_relative "cedar_policy/authorization_error"
+require_relative "cedar_policy/validation_error"
+require_relative "cedar_policy/validation_warning"
+require_relative "cedar_policy/schema_warning"
 
 begin
   RUBY_VERSION =~ /(\d+\.\d+)/

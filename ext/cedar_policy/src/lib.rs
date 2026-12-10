@@ -27,10 +27,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
 
     error::init(ruby)?;
     stack::init(ruby)?;
-    entity_uid::init(ruby)?;
-    entities::init(ruby)?;
     diagnostics::init(ruby)?;
-    context::init(ruby)?;
     authorizer::init(ruby, &module)?;
     request::init(ruby, &module)?;
     response::init(ruby)?;

@@ -1,15 +1,14 @@
 use cedar_policy::{Schema, SchemaWarning};
 use magnus::{
-    function, method, value::Lazy, Attr, Error, IntoValue, Module, Object, RArray, RClass, RModule,
-    Ruby, Value,
+    function, method, value::Lazy, Error, IntoValue, Module, Object, RArray, RClass, RModule, Ruby,
+    Value,
 };
 
 use crate::{error::SCHEMA_ERROR, stack::with_parser_stack, utils::new_diagnostic, CEDAR_POLICY};
 
-/// A name the schema declares that shadows another; the schema is still valid.
 static SCHEMA_WARNING: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
-        .define_class("SchemaWarning", ruby.class_object())
+        .const_get("SchemaWarning")
         .unwrap()
 });
 
@@ -70,9 +69,6 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("new", function!(RSchema::new, 1))?;
     class.define_singleton_method("from_json", function!(RSchema::from_json, 1))?;
     class.define_method("warnings", method!(RSchema::warnings, 0))?;
-
-    ruby.get_inner(&SCHEMA_WARNING)
-        .define_attr("message", Attr::Read)?;
 
     Ok(())
 }

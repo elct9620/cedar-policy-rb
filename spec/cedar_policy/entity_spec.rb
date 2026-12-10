@@ -63,6 +63,12 @@ RSpec.describe CedarPolicy::Entity do
       it { is_expected.not_to be_eql(other) }
     end
 
+    context "when the other has different parents" do
+      let(:other) { CedarPolicy::Entity.new(uid, parents: [CedarPolicy::EntityUid.new("Group", "admin")]) }
+
+      it { is_expected.not_to be_eql(other) }
+    end
+
     context "when the other has different tags" do
       let(:other) { CedarPolicy::Entity.new(uid, tags: { level: 1 }) }
 

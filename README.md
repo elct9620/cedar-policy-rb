@@ -126,9 +126,10 @@ Read whether a policy permits or forbids, and whether it has a `when` or `unless
 policy.effect                # => :permit
 policy.permit?               # => true
 policy.forbid?               # => false
-policy.non_scope_constraint? # => false
 policy.conditions?           # => false
 ```
+
+> The `#conditions?` method, also named `#non_scope_constraint?` after Cedar's Rust API, tells whether the policy has a `when` or `unless` clause.
 
 Read the entities a policy names, in its scope and its conditions, and its scope:
 
@@ -176,8 +177,7 @@ template = CedarPolicy::Template.from_json(File.read("template.json"), id: "CanV
 template.id                    # => "CanView"
 template.with_id("view#0").id  # => "view#0", a copy; the original keeps its ID
 template.effect                # => :permit, with #permit? and #forbid? as on Policy
-template.non_scope_constraint? # => false
-template.conditions?           # => false
+template.conditions?           # => false, also named #non_scope_constraint? as on Policy
 template.principal_constraint
 # => #<data CedarPolicy::TemplatePrincipalConstraint operator=:eq, entity_type=nil, entity=nil>
 template.principal_constraint.slot? # => true

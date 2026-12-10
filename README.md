@@ -294,7 +294,7 @@ policy.annotations # => {"id" => "AdminCanView"}
 
 > The `#[]` method, also named `#policy`, returns `nil` when the policy is not found.
 
-> Authorizing gives the same decision in any thread or fiber, Alpine (musl) included. One limit remains: inside a Fiber started from a Thread other than the main one, a policy nested hundreds of levels deep can overflow the Fiber's stack and crash the process instead of failing with `recursion limit reached`.
+> Authorizing gives the same decision in any thread or fiber, Alpine (musl) included. One limit remains on Linux: inside a Fiber started from a Thread other than the main one, evaluating an expression nested about 70 levels deep, such as records within records, can overflow the Fiber's stack and crash the process instead of failing with `recursion limit reached`; `DEFAULT_DEPTH_LIMIT` does not prevent it.
 
 ### Validator
 

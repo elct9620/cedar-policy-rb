@@ -133,6 +133,48 @@ RSpec.describe CedarPolicy::Policy do
     end
   end
 
+  describe "#effect" do
+    subject(:policy) { described_class.new("#{effect} (principal, action, resource);") }
+
+    context "when the policy permits" do
+      let(:effect) { "permit" }
+
+      it { is_expected.to have_attributes(effect: :permit) }
+      it { is_expected.to be_permit }
+      it { is_expected.not_to be_forbid }
+    end
+
+    context "when the policy forbids" do
+      let(:effect) { "forbid" }
+
+      it { is_expected.to have_attributes(effect: :forbid) }
+      it { is_expected.not_to be_permit }
+      it { is_expected.to be_forbid }
+    end
+  end
+
+  describe "#non_scope_constraint?" do
+    subject(:policy) { described_class.new("permit (principal, action, resource)#{conditions};") }
+
+    context "when the policy has only its scope" do
+      let(:conditions) { "" }
+
+      it { is_expected.not_to be_non_scope_constraint }
+    end
+
+    context "when the policy has a when clause" do
+      let(:conditions) { ' when { principal.role == "admin" }' }
+
+      it { is_expected.to be_non_scope_constraint }
+    end
+
+    context "when the policy has an unless clause" do
+      let(:conditions) { ' unless { principal.role == "admin" }' }
+
+      it { is_expected.to be_non_scope_constraint }
+    end
+  end
+
   context "when the policy is linked to a template" do
     subject(:policy) do
       CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource in ?resource);")

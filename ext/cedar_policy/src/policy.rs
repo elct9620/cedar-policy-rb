@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
 
-use cedar_policy::{Policy, PolicyId, PrincipalConstraint};
+use cedar_policy::{Effect, Policy, PolicyId, PrincipalConstraint};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
     value::ReprValue,
-    Error, Module, Object, RArray, RClass, RHash, Ruby, Value,
+    Error, Module, Object, RArray, RClass, RHash, Ruby, Symbol, Value,
 };
 
 use crate::{entity_uid::to_euid_value, error::PARSE_ERROR, CEDAR_POLICY};
@@ -81,6 +81,25 @@ impl RPolicy {
         self.0.is_static()
     }
 
+    fn effect(ruby: &Ruby, rb_self: &Self) -> Symbol {
+        match rb_self.0.effect() {
+            Effect::Permit => ruby.to_symbol("permit"),
+            Effect::Forbid => ruby.to_symbol("forbid"),
+        }
+    }
+
+    fn is_permit(&self) -> bool {
+        self.0.effect() == Effect::Permit
+    }
+
+    fn is_forbid(&self) -> bool {
+        self.0.effect() == Effect::Forbid
+    }
+
+    fn has_non_scope_constraint(&self) -> bool {
+        self.0.has_non_scope_constraint()
+    }
+
     fn entity_literals(ruby: &Ruby, rb_self: &Self) -> RArray {
         ruby.ary_from_iter(rb_self.0.entity_literals().iter().map(to_euid_value))
     }
@@ -138,6 +157,13 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("template_id", method!(RPolicy::template_id, 0))?;
     class.define_method("template_links", method!(RPolicy::template_links, 0))?;
     class.define_method("static?", method!(RPolicy::is_static, 0))?;
+    class.define_method("effect", method!(RPolicy::effect, 0))?;
+    class.define_method("permit?", method!(RPolicy::is_permit, 0))?;
+    class.define_method("forbid?", method!(RPolicy::is_forbid, 0))?;
+    class.define_method(
+        "non_scope_constraint?",
+        method!(RPolicy::has_non_scope_constraint, 0),
+    )?;
     class.define_method("entity_literals", method!(RPolicy::entity_literals, 0))?;
     class.define_method(
         "principal_constraint",

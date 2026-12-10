@@ -99,6 +99,15 @@ policy.id                       # => "AdminCanView"
 policy.with_id("admin#0").id    # => "admin#0", a copy; the original keeps its ID
 ```
 
+Read whether a policy permits or forbids, and whether it has a `when` or `unless` clause:
+
+```ruby
+policy.effect                # => :permit
+policy.permit?               # => true
+policy.forbid?               # => false
+policy.non_scope_constraint? # => false
+```
+
 Read the entities a policy names, in its scope and its conditions, and its principal scope:
 
 ```ruby

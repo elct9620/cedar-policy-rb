@@ -168,6 +168,19 @@ RSpec.describe CedarPolicy::Request do
     end
 
     it { is_expected.to be_truthy }
+
+    context "when the principal is given again without the role" do
+      let(:entities) do
+        CedarPolicy::Entities.new(
+          [
+            CedarPolicy::Entity.new(principal, parents: [CedarPolicy::EntityUid.new("Role", "admin")]),
+            CedarPolicy::Entity.new(principal)
+          ]
+        )
+      end
+
+      it { expect { subject }.to raise_error(CedarPolicy::EntitiesError, /duplicate entity entry/) }
+    end
   end
 
   describe "with resource tags" do

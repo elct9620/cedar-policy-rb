@@ -198,6 +198,7 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
         "non_scope_constraint?",
         method!(RPolicy::has_non_scope_constraint, 0),
     )?;
+    class.define_method("conditions?", method!(RPolicy::has_non_scope_constraint, 0))?;
     class.define_method("entity_literals", method!(RPolicy::entity_literals, 0))?;
     class.define_method(
         "principal_constraint",

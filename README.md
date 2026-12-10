@@ -339,7 +339,7 @@ A problem that does not stop the call is returned as a plain object, not raised:
 ## Roadmap
 
 * [ ] Add DSL to improve developer experience
-* [ ] Add batch authorization support
+* [ ] Add batch authorization support, once Cedar takes it out of its experimental `tpe` feature
 * [x] Diagnostics return with response
 * [x] Validator support
 * [x] Schema support
@@ -350,7 +350,7 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 To compare performance between builds, run `rake bench BENCH_LABEL=<name>` on each build; every run is compared with the earlier ones kept in `tmp/benchmark`.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To install this gem onto your local machine, run `bundle exec rake install`. Releases are cut by [release-please](https://github.com/googleapis/release-please) from the commit messages: merging its release pull request tags the version and publishes the gems to [rubygems.org](https://rubygems.org).
 
 ## Contributing
 

@@ -42,6 +42,14 @@ policy_set = CedarPolicy::PolicySet.from_json(File.read("policies.json"))
 
 Both raise `CedarPolicy::ParseError` when the policies are invalid.
 
+Parsing also raises `CedarPolicy::ParseError` for an expression nested deeper than `depth_limit:`, so an untrusted policy cannot exhaust the stack while it is parsed. Without it, or with `nil`, the limit is `CedarPolicy::DEFAULT_DEPTH_LIMIT`; it cannot be turned off. `Policy`, `Template`, and their `.from_json` take the same keyword.
+
+```ruby
+CedarPolicy::PolicySet.new(policy, depth_limit: 200)
+```
+
+> A limit above `CedarPolicy::SAFE_DEPTH_LIMIT` is allowed with a warning: a policy that deep can overflow the stack Cedar runs on and crash the process.
+
 A `PolicySet` is `Enumerable` over its policies, static and linked to a template, in the order of the source. `Policy#id` is the ID Cedar uses in `Diagnostics#reason`; parsed policies get `policy0`, `policy1`, and so on, while an `@id` annotation stays in `Policy#annotations`.
 
 ```ruby

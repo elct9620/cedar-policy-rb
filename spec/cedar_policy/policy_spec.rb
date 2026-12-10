@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../support/depth_limit"
+
 RSpec.describe CedarPolicy::Policy do
   describe ".new" do
     context "when the source is a single static policy" do
@@ -70,6 +72,24 @@ RSpec.describe CedarPolicy::Policy do
       end
 
       it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+  end
+
+  describe "depth limit" do
+    context "when parsing the Cedar Language" do
+      let(:parse) { ->(depth, **options) { described_class.new(DepthLimit.attribute_chain(depth), **options) } }
+      let(:parse_deepest) { -> { described_class.new(DepthLimit.conjunction(CedarPolicy::DEFAULT_DEPTH_LIMIT)) } }
+
+      it_behaves_like "a parser with a depth limit"
+      it_behaves_like "a parser with the default depth limit"
+    end
+
+    context "when parsing JSON" do
+      let(:parse) do
+        ->(depth, **options) { described_class.from_json(DepthLimit.attribute_chain_json(depth), **options) }
+      end
+
+      it_behaves_like "a parser with a depth limit"
     end
   end
 

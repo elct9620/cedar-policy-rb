@@ -39,6 +39,12 @@ RSpec.describe CedarPolicy::Schema do
 
       it { expect { schema }.to raise_error(TypeError, /into String/) }
     end
+
+    context "when a deeply nested schema is parsed inside a Fiber" do
+      let(:text) { "entity User { a: #{"{ a: " * 200}Long#{" }" * 200} };" }
+
+      it { expect(Fiber.new { schema }.resume).to be_a(CedarPolicy::Schema) }
+    end
   end
 
   describe ".from_json" do

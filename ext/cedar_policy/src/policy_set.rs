@@ -1,10 +1,9 @@
 use std::{
     cell::{Ref, RefCell},
     collections::HashMap,
-    str::FromStr,
 };
 
-use cedar_policy::{ParseErrors, PolicyId, PolicySet, SlotId};
+use cedar_policy::{PolicyId, PolicySet, SlotId};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
@@ -17,6 +16,7 @@ use crate::{
     entity_uid::EntityUidWrapper,
     error::{PARSE_ERROR, POLICY_SET_ERROR},
     policy::RPolicy,
+    stack::{self, with_parser_stack},
     template::RTemplate,
 };
 
@@ -25,20 +25,36 @@ pub struct RPolicySet(RefCell<PolicySet>);
 
 impl RPolicySet {
     fn new(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
-        let args = scan_args::<(), _, (), (), (), ()>(args)?;
+        let args = scan_args::<(), _, (), (), RHash, ()>(args)?;
         let (policy,): (Option<String>,) = args.optional;
+        let depth_limit = Self::depth_limit_keyword(ruby, args.keywords)?;
 
         match policy {
-            Some(policy) => Self::from_str(&policy)
-                .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string())),
+            Some(policy) => with_parser_stack(|| {
+                PolicySet::from_str_with_depth_limit(&policy, depth_limit)
+                    .map_err(|e| e.to_string())
+            })
+            .map(|set| Self(RefCell::new(set)))
+            .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message)),
             None => Ok(Self(RefCell::new(PolicySet::new()))),
         }
     }
 
-    fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
-        PolicySet::from_json_str(json)
-            .map(|set| Self(RefCell::new(set)))
-            .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+    fn from_json(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
+        let args = scan_args::<(String,), (), (), (), RHash, ()>(args)?;
+        let (json,) = args.required;
+        let depth_limit = Self::depth_limit_keyword(ruby, args.keywords)?;
+
+        with_parser_stack(|| {
+            PolicySet::from_json_str_with_depth_limit(json, depth_limit).map_err(|e| e.to_string())
+        })
+        .map(|set| Self(RefCell::new(set)))
+        .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
+    }
+
+    fn depth_limit_keyword(ruby: &Ruby, keywords: RHash) -> Result<usize, Error> {
+        let kwargs = get_kwargs::<_, (), (Option<Value>,), ()>(keywords, &[], &["depth_limit"])?;
+        stack::depth_limit(ruby, kwargs.optional.0)
     }
 
     pub fn borrow(&self) -> Ref<'_, PolicySet> {
@@ -185,18 +201,10 @@ impl RPolicySet {
     }
 }
 
-impl FromStr for RPolicySet {
-    type Err = ParseErrors;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self(RefCell::new(PolicySet::from_str(s)?)))
-    }
-}
-
 pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     let class = module.define_class("PolicySet", ruby.class_object())?;
     class.define_singleton_method("new", function!(RPolicySet::new, -1))?;
-    class.define_singleton_method("from_json", function!(RPolicySet::from_json, 1))?;
+    class.define_singleton_method("from_json", function!(RPolicySet::from_json, -1))?;
     class.include_module(ruby.module_enumerable())?;
     class.define_method("each", method!(RPolicySet::each, 0))?;
     class.define_method("add", method!(RPolicySet::add, 1))?;

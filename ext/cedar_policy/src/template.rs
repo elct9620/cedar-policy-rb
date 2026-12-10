@@ -10,6 +10,7 @@ use magnus::{
 use crate::{
     constraint::{action_value, Scope},
     error::PARSE_ERROR,
+    stack::{self, with_parser_stack},
     CEDAR_POLICY,
 };
 
@@ -20,28 +21,43 @@ impl RTemplate {
     fn new(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
         let args = scan_args::<(String,), (), (), (), RHash, ()>(args)?;
         let (source,) = args.required;
-        let id = Self::id_keyword(args.keywords)?;
+        let (id, depth_limit) = Self::keywords(ruby, args.keywords)?;
 
-        Template::parse(id, source)
-            .map(Self)
-            .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+        with_parser_stack(|| {
+            Template::parse_with_depth_limit(id, source, depth_limit).map_err(|e| e.to_string())
+        })
+        .map(Self)
+        .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
     }
 
     fn from_json(ruby: &Ruby, args: &[Value]) -> Result<Self, Error> {
         let args = scan_args::<(String,), (), (), (), RHash, ()>(args)?;
         let (json,) = args.required;
-        let id = Self::id_keyword(args.keywords)?;
+        let (id, depth_limit) = Self::keywords(ruby, args.keywords)?;
 
-        serde_json::from_str(&json)
-            .map_err(|e| e.to_string())
-            .and_then(|json| Template::from_json(id, json).map_err(|e| e.to_string()))
-            .map(Self)
-            .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
+        with_parser_stack(|| {
+            serde_json::from_str(&json)
+                .map_err(|e| e.to_string())
+                .and_then(|json| {
+                    Template::from_json_with_depth_limit(id, json, depth_limit)
+                        .map_err(|e| e.to_string())
+                })
+        })
+        .map(Self)
+        .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
     }
 
-    fn id_keyword(keywords: RHash) -> Result<Option<PolicyId>, Error> {
-        let kwargs = get_kwargs::<_, (), (Option<Option<String>>,), ()>(keywords, &[], &["id"])?;
-        Ok(kwargs.optional.0.flatten().map(PolicyId::new))
+    fn keywords(ruby: &Ruby, keywords: RHash) -> Result<(Option<PolicyId>, usize), Error> {
+        let kwargs = get_kwargs::<_, (), (Option<Option<String>>, Option<Value>), ()>(
+            keywords,
+            &[],
+            &["id", "depth_limit"],
+        )?;
+        let (id, depth_limit) = kwargs.optional;
+        Ok((
+            id.flatten().map(PolicyId::new),
+            stack::depth_limit(ruby, depth_limit)?,
+        ))
     }
 
     fn id(&self) -> String {

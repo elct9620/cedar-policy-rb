@@ -4,7 +4,7 @@ use magnus::{
     Ruby, Value,
 };
 
-use crate::{error::SCHEMA_ERROR, utils::new_diagnostic, CEDAR_POLICY};
+use crate::{error::SCHEMA_ERROR, stack::with_parser_stack, utils::new_diagnostic, CEDAR_POLICY};
 
 /// A name the schema declares that shadows another; the schema is still valid.
 static SCHEMA_WARNING: Lazy<RClass> = Lazy::new(|ruby| {
@@ -21,22 +21,25 @@ pub struct RSchema {
 
 impl RSchema {
     fn new(ruby: &Ruby, schema: String) -> Result<Self, Error> {
-        Schema::from_cedarschema_str(&schema)
-            .map(|(schema, warnings)| Self {
-                schema,
-                warnings: warnings.collect(),
-            })
-            .map_err(|e| Error::new(ruby.get_inner(&SCHEMA_ERROR), e.to_string()))
+        with_parser_stack(|| {
+            Schema::from_cedarschema_str(&schema)
+                .map(|(schema, warnings)| Self {
+                    schema,
+                    warnings: warnings.collect(),
+                })
+                .map_err(|e| e.to_string())
+        })
+        .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
     // Cedar reports warnings only for the Cedar schema format.
     fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
-        Schema::from_json_str(&json)
+        with_parser_stack(|| Schema::from_json_str(&json).map_err(|e| e.to_string()))
             .map(|schema| Self {
                 schema,
                 warnings: Vec::new(),
             })
-            .map_err(|e| Error::new(ruby.get_inner(&SCHEMA_ERROR), e.to_string()))
+            .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
     fn warnings(ruby: &Ruby, rb_self: &Self) -> RArray {

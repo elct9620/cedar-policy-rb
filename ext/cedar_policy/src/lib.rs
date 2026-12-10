@@ -26,6 +26,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.get_inner(&CEDAR_POLICY);
 
     error::init(ruby)?;
+    stack::init(ruby)?;
     entity_uid::init(ruby)?;
     entities::init(ruby)?;
     diagnostics::init(ruby)?;

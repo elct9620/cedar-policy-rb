@@ -1,11 +1,11 @@
 use std::collections::BTreeMap;
 
-use cedar_policy::{PolicyId, Template, TemplatePrincipalConstraint};
+use cedar_policy::{Effect, PolicyId, Template, TemplatePrincipalConstraint};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
     value::ReprValue,
-    Error, Module, Object, RClass, RHash, Ruby, Value,
+    Error, Module, Object, RClass, RHash, Ruby, Symbol, Value,
 };
 
 use crate::{entity_uid::to_euid_value, error::PARSE_ERROR, CEDAR_POLICY};
@@ -54,6 +54,25 @@ impl RTemplate {
 
     fn with_id(&self, id: String) -> Self {
         Self(self.0.new_id(PolicyId::new(id)))
+    }
+
+    fn effect(ruby: &Ruby, rb_self: &Self) -> Symbol {
+        match rb_self.0.effect() {
+            Effect::Permit => ruby.to_symbol("permit"),
+            Effect::Forbid => ruby.to_symbol("forbid"),
+        }
+    }
+
+    fn is_permit(&self) -> bool {
+        self.0.effect() == Effect::Permit
+    }
+
+    fn is_forbid(&self) -> bool {
+        self.0.effect() == Effect::Forbid
+    }
+
+    fn has_non_scope_constraint(&self) -> bool {
+        self.0.has_non_scope_constraint()
     }
 
     fn principal_constraint(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
@@ -106,6 +125,13 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     class.define_method("id", method!(RTemplate::id, 0))?;
     class.define_method("annotations", method!(RTemplate::annotations, 0))?;
     class.define_method("with_id", method!(RTemplate::with_id, 1))?;
+    class.define_method("effect", method!(RTemplate::effect, 0))?;
+    class.define_method("permit?", method!(RTemplate::is_permit, 0))?;
+    class.define_method("forbid?", method!(RTemplate::is_forbid, 0))?;
+    class.define_method(
+        "non_scope_constraint?",
+        method!(RTemplate::has_non_scope_constraint, 0),
+    )?;
     class.define_method(
         "principal_constraint",
         method!(RTemplate::principal_constraint, 0),

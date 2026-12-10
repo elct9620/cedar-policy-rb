@@ -72,6 +72,48 @@ RSpec.describe CedarPolicy::Template do
     end
   end
 
+  describe "#effect" do
+    subject(:template) { described_class.new("#{effect} (principal == ?principal, action, resource);") }
+
+    context "when the template permits" do
+      let(:effect) { "permit" }
+
+      it { is_expected.to have_attributes(effect: :permit) }
+      it { is_expected.to be_permit }
+      it { is_expected.not_to be_forbid }
+    end
+
+    context "when the template forbids" do
+      let(:effect) { "forbid" }
+
+      it { is_expected.to have_attributes(effect: :forbid) }
+      it { is_expected.not_to be_permit }
+      it { is_expected.to be_forbid }
+    end
+  end
+
+  describe "#non_scope_constraint?" do
+    subject(:template) { described_class.new("permit (principal == ?principal, action, resource)#{conditions};") }
+
+    context "when the template has only its scope" do
+      let(:conditions) { "" }
+
+      it { is_expected.not_to be_non_scope_constraint }
+    end
+
+    context "when the template has a when clause" do
+      let(:conditions) { ' when { principal.role == "admin" }' }
+
+      it { is_expected.to be_non_scope_constraint }
+    end
+
+    context "when the template has an unless clause" do
+      let(:conditions) { ' unless { principal.role == "admin" }' }
+
+      it { is_expected.to be_non_scope_constraint }
+    end
+  end
+
   describe "#principal_constraint" do
     subject { described_class.new("permit (#{scope}, action, resource == ?resource);").principal_constraint }
 

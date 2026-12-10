@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/elct9620/cedar-policy-rb/compare/v0.12.0...v0.12.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* keep entities that share a UID but differ ([#174](https://github.com/elct9620/cedar-policy-rb/issues/174)) ([6d47040](https://github.com/elct9620/cedar-policy-rb/commit/6d47040080e65aff508a07fd2b7766fd1b1a4ac2))
+
 ## [0.12.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.11.0...v0.12.0) (2026-12-10)
 
 

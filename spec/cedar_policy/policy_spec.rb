@@ -284,6 +284,28 @@ RSpec.describe CedarPolicy::Policy do
     end
   end
 
+  describe "#conditions?" do
+    subject(:policy) { described_class.new("permit (principal, action, resource)#{conditions};") }
+
+    context "when the policy has only its scope" do
+      let(:conditions) { "" }
+
+      it { is_expected.not_to be_conditions }
+    end
+
+    context "when the policy has a when clause" do
+      let(:conditions) { ' when { principal.role == "admin" }' }
+
+      it { is_expected.to be_conditions }
+    end
+
+    context "when the policy has an unless clause" do
+      let(:conditions) { ' unless { principal.role == "admin" }' }
+
+      it { is_expected.to be_conditions }
+    end
+  end
+
   context "when the policy is linked to a template" do
     subject(:policy) do
       CedarPolicy::PolicySet.new("permit (principal == ?principal, action, resource in ?resource);")

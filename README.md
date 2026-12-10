@@ -127,6 +127,7 @@ policy.effect                # => :permit
 policy.permit?               # => true
 policy.forbid?               # => false
 policy.non_scope_constraint? # => false
+policy.conditions?           # => false
 ```
 
 Read the entities a policy names, in its scope and its conditions, and its scope:
@@ -176,6 +177,7 @@ template.id                    # => "CanView"
 template.with_id("view#0").id  # => "view#0", a copy; the original keeps its ID
 template.effect                # => :permit, with #permit? and #forbid? as on Policy
 template.non_scope_constraint? # => false
+template.conditions?           # => false
 template.principal_constraint
 # => #<data CedarPolicy::TemplatePrincipalConstraint operator=:eq, entity_type=nil, entity=nil>
 template.principal_constraint.slot? # => true

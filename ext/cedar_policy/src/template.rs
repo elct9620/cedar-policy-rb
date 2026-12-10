@@ -163,6 +163,10 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
         method!(RTemplate::has_non_scope_constraint, 0),
     )?;
     class.define_method(
+        "conditions?",
+        method!(RTemplate::has_non_scope_constraint, 0),
+    )?;
+    class.define_method(
         "principal_constraint",
         method!(RTemplate::principal_constraint, 0),
     )?;

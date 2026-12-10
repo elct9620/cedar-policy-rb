@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 RSpec.describe CedarPolicy::Schema do
+  let(:text) do
+    <<~SCHEMA
+      entity User;
+      entity Image { owner: User };
+      action AdminActions;
+      action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
+    SCHEMA
+  end
+
   it("returns warnings as plain objects") { expect(CedarPolicy::SchemaWarning).not_to be < Exception }
 
   describe ".new" do
@@ -20,6 +29,12 @@ RSpec.describe CedarPolicy::Schema do
           an_instance_of(CedarPolicy::SchemaWarning).and(have_attributes(message: /`decimal` shadows a builtin/))
         )
       end
+    end
+
+    context "when the schema is empty" do
+      let(:text) { "" }
+
+      it { is_expected.to have_attributes(entity_types: [], actions: [], action_groups: []) }
     end
 
     context "when the schema is invalid" do
@@ -60,5 +75,35 @@ RSpec.describe CedarPolicy::Schema do
 
       it { expect { schema }.to raise_error(CedarPolicy::SchemaError) }
     end
+  end
+
+  describe "#entity_types" do
+    subject { CedarPolicy::Schema.new(text).entity_types }
+
+    it { is_expected.to contain_exactly("Image", "User") }
+
+    context "when the schema is in a namespace" do
+      let(:text) { "namespace App { entity User; }" }
+
+      it { is_expected.to eq(["App::User"]) }
+    end
+  end
+
+  describe "#actions" do
+    subject { CedarPolicy::Schema.new(text).actions }
+
+    it { is_expected.to contain_exactly(*%w[AdminActions delete view].map { CedarPolicy::EntityUid.new("Action", _1) }) }
+
+    context "when the schema is in a namespace" do
+      let(:text) { "namespace App { entity User; action view appliesTo { principal: [User], resource: [User] }; }" }
+
+      it { is_expected.to eq([CedarPolicy::EntityUid.new("App::Action", "view")]) }
+    end
+  end
+
+  describe "#action_groups" do
+    subject { CedarPolicy::Schema.new(text).action_groups }
+
+    it { is_expected.to eq([CedarPolicy::EntityUid.new("Action", "AdminActions")]) }
   end
 end

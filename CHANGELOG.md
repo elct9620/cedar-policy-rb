@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.11.0...v0.12.0) (2026-12-10)
+
+
+### Features
+
+* add #conditions? to Policy and Template ([#172](https://github.com/elct9620/cedar-policy-rb/issues/172)) ([b851ca4](https://github.com/elct9620/cedar-policy-rb/commit/b851ca45b38054235b5cee525216e00bdc3e32c1))
+
 ## [0.11.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.10.1...v0.11.0) (2026-12-10)
 
 

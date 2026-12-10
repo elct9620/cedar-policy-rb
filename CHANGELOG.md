@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.11.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.10.1...v0.11.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* a policy or template nested deeper than 100 raises ParseError unless depth_limit: allows it.
+* CedarPolicy::Decision is removed; compare Response#decision with :allow or :deny, or ask #allow? and #deny?.
+
+### Features
+
+* read the action and resource scope of a Policy and Template ([6e59fdf](https://github.com/elct9620/cedar-policy-rb/commit/6e59fdfd2a5fc39c26b9d7c028638a366959f8ec))
+* read the effect of a Policy and whether it has conditions ([#170](https://github.com/elct9620/cedar-policy-rb/issues/170)) ([ff0a85c](https://github.com/elct9620/cedar-policy-rb/commit/ff0a85cf639f59a326f89d59c76a98b64abe48cd))
+* read the effect of a Template and whether it has conditions ([f2015d8](https://github.com/elct9620/cedar-policy-rb/commit/f2015d89b39936c4f365dc327a0dcdd02c369edf))
+* run Cedar on a fresh stack within CedarPolicy.with_fresh_stack ([e79411e](https://github.com/elct9620/cedar-policy-rb/commit/e79411e9d0c5f1fff21a81090d28b8c57aaf13bd))
+* tell a Response's decision as :allow or :deny ([0dc5d08](https://github.com/elct9620/cedar-policy-rb/commit/0dc5d082a6abb608bff3e1bc40362ab54d665225))
+* write a Policy, Template and PolicySet as Cedar JSON ([2a29348](https://github.com/elct9620/cedar-policy-rb/commit/2a29348950a1f874af4d32819f37810b72441503))
+* write a Policy, Template and PolicySet as Cedar text ([4489849](https://github.com/elct9620/cedar-policy-rb/commit/4489849b682c3f16b0797c6bb23c2cb41fe79452))
+
+
+### Bug Fixes
+
+* parse policies on a stack of known size, within a depth limit ([76b3631](https://github.com/elct9620/cedar-policy-rb/commit/76b3631d7d0f491273407195f0fb17b622c97822))
+
 ## [0.10.1](https://github.com/elct9620/cedar-policy-rb/compare/v0.10.0...v0.10.1) (2026-12-09)
 
 

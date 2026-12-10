@@ -40,6 +40,12 @@ Or parse the policies from the [JSON policy format](https://docs.cedarpolicy.com
 policy_set = CedarPolicy::PolicySet.from_json(File.read("policies.json"))
 ```
 
+`PolicySet`, `Policy`, and `Template` write the same format back by `#as_json` and `#to_json`, as the `json` library and Rails expect. A policy set keeps its IDs, templates, and links, so `.from_json` restores it.
+
+```ruby
+CedarPolicy::PolicySet.from_json(policy_set.to_json)
+```
+
 Both raise `CedarPolicy::ParseError` when the policies are invalid.
 
 Parsing also raises `CedarPolicy::ParseError` for an expression nested deeper than `depth_limit:`, so an untrusted policy cannot exhaust the stack while it is parsed. Without it, or with `nil`, the limit is `CedarPolicy::DEFAULT_DEPTH_LIMIT`; it cannot be turned off. `Policy`, `Template`, and their `.from_json` take the same keyword.

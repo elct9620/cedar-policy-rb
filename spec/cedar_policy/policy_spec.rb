@@ -93,6 +93,16 @@ RSpec.describe CedarPolicy::Policy do
     end
   end
 
+  describe "#as_json" do
+    subject(:policy) do
+      described_class.new('@id("A") permit (principal in Role::"Admin", action, resource) when { principal.age > 18 };')
+    end
+
+    it { expect(policy.as_json).to include("effect" => "permit", "annotations" => { "id" => "A" }) }
+    it { expect(described_class.from_json(policy.to_json).as_json).to eq(policy.as_json) }
+    it { expect(JSON.parse(JSON.generate([policy]))).to eq([policy.as_json]) }
+  end
+
   describe "#with_id" do
     subject(:policy) { described_class.new("@id(\"AllowAll\") permit (principal, action, resource);") }
 

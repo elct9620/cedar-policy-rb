@@ -1,4 +1,4 @@
-use magnus::{value::ReprValue, Error, Module, RModule, Ruby, Value};
+use magnus::{value::ReprValue, Error, Module, RClass, RModule, Ruby, Value};
 
 use crate::CEDAR_POLICY;
 
@@ -6,9 +6,21 @@ use crate::CEDAR_POLICY;
 /// `CedarPolicy::JSONSerializable`: value objects give their Cedar form by `#as_json`,
 /// and any other value without a JSON counterpart raises `JSON::GeneratorError`.
 pub fn dump(ruby: &Ruby, value: Value) -> Result<String, Error> {
-    let serializable: RModule = ruby
-        .get_inner(&CEDAR_POLICY)
-        .const_get("JSONSerializable")?;
-    let coder: Value = serializable.const_get("CODER")?;
+    let coder: Value = serializable(ruby)?.const_get("CODER")?;
     coder.funcall("dump", (value,))
+}
+
+/// Reads the JSON text Cedar writes as the Ruby values `#as_json` hands out.
+pub fn load(ruby: &Ruby, json: &str) -> Result<Value, Error> {
+    let module: RModule = ruby.class_object().const_get("JSON")?;
+    module.funcall("parse", (json,))
+}
+
+/// Makes `class` a `CedarPolicy::JSONSerializable`, whose `#to_json` follows its `#as_json`.
+pub fn include_serializable(ruby: &Ruby, class: RClass) -> Result<(), Error> {
+    class.include_module(serializable(ruby)?)
+}
+
+fn serializable(ruby: &Ruby) -> Result<RModule, Error> {
+    ruby.get_inner(&CEDAR_POLICY).const_get("JSONSerializable")
 }

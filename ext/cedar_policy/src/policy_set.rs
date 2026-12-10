@@ -15,6 +15,7 @@ use magnus::{
 use crate::{
     entity_uid::EntityUidWrapper,
     error::{PARSE_ERROR, POLICY_SET_ERROR},
+    json,
     policy::RPolicy,
     stack::{self, with_parser_stack},
     template::RTemplate,
@@ -55,6 +56,18 @@ impl RPolicySet {
     fn depth_limit_keyword(ruby: &Ruby, keywords: RHash) -> Result<usize, Error> {
         let kwargs = get_kwargs::<_, (), (Option<Value>,), ()>(keywords, &[], &["depth_limit"])?;
         stack::depth_limit(ruby, kwargs.optional.0)
+    }
+
+    fn as_json(ruby: &Ruby, rb_self: &Self, _args: &[Value]) -> Result<Value, Error> {
+        let set = rb_self.0.borrow();
+        let json = with_parser_stack(|| {
+            set.clone()
+                .to_json()
+                .map(|json| json.to_string())
+                .map_err(|e| e.to_string())
+        })
+        .map_err(|message| Error::new(ruby.get_inner(&POLICY_SET_ERROR), message))?;
+        json::load(ruby, &json)
     }
 
     pub fn borrow(&self) -> Ref<'_, PolicySet> {
@@ -206,6 +219,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("new", function!(RPolicySet::new, -1))?;
     class.define_singleton_method("from_json", function!(RPolicySet::from_json, -1))?;
     class.include_module(ruby.module_enumerable())?;
+    json::include_serializable(ruby, class)?;
+    class.define_method("as_json", method!(RPolicySet::as_json, -1))?;
     class.define_method("each", method!(RPolicySet::each, 0))?;
     class.define_method("add", method!(RPolicySet::add, 1))?;
     class.define_method("remove", method!(RPolicySet::remove, 1))?;

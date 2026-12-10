@@ -11,6 +11,7 @@ use crate::{
     constraint::{action_value, Scope},
     entity_uid::to_euid_value,
     error::PARSE_ERROR,
+    json,
     stack::{self, with_parser_stack},
     CEDAR_POLICY,
 };
@@ -59,6 +60,18 @@ impl RPolicy {
             id.flatten().map(PolicyId::new),
             stack::depth_limit(ruby, depth_limit)?,
         ))
+    }
+
+    fn as_json(ruby: &Ruby, rb_self: &Self, _args: &[Value]) -> Result<Value, Error> {
+        let json = with_parser_stack(|| {
+            rb_self
+                .0
+                .to_json()
+                .map(|json| json.to_string())
+                .map_err(|e| e.to_string())
+        })
+        .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))?;
+        json::load(ruby, &json)
     }
 
     fn id(&self) -> String {
@@ -160,6 +173,8 @@ pub fn init(ruby: &Ruby) -> Result<(), Error> {
     let class = module.define_class("Policy", ruby.class_object())?;
     class.define_singleton_method("new", function!(RPolicy::new, -1))?;
     class.define_singleton_method("from_json", function!(RPolicy::from_json, -1))?;
+    json::include_serializable(ruby, class)?;
+    class.define_method("as_json", method!(RPolicy::as_json, -1))?;
     class.define_method("id", method!(RPolicy::id, 0))?;
     class.define_method("annotations", method!(RPolicy::annotations, 0))?;
     class.define_method("with_id", method!(RPolicy::with_id, 1))?;

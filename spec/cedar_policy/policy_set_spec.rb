@@ -95,6 +95,22 @@ RSpec.describe CedarPolicy::PolicySet do
     end
   end
 
+  describe "#as_json" do
+    subject(:policy_set) do
+      described_class.new("permit (principal, action, resource); permit (principal == ?principal, action, resource);")
+    end
+
+    let(:alice) { CedarPolicy::EntityUid.new("User", "alice") }
+    let(:restored) { described_class.from_json(policy_set.to_json) }
+
+    before { policy_set.link("policy1", "alice", principal: alice) }
+
+    it { expect(policy_set.as_json).to include("staticPolicies", "templates", "templateLinks") }
+    it { expect(restored.map(&:id)).to match_array(policy_set.map(&:id)) }
+    it { expect(restored.templates.map(&:id)).to eq(["policy1"]) }
+    it { expect(restored["alice"]).to have_attributes(template_id: "policy1", template_links: { principal: alice }) }
+  end
+
   describe "#each" do
     subject(:policy_set) { CedarPolicy::PolicySet.new(policy_str) }
 

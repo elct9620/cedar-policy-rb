@@ -5,8 +5,11 @@ use magnus::{
 };
 
 use crate::{
-    entity_uid::to_euid_value, error::SCHEMA_ERROR, stack::with_parser_stack,
-    utils::new_diagnostic, CEDAR_POLICY,
+    entity_uid::{to_euid_value, EntityUidWrapper},
+    error::SCHEMA_ERROR,
+    stack::with_parser_stack,
+    utils::new_diagnostic,
+    CEDAR_POLICY,
 };
 
 static SCHEMA_WARNING: Lazy<RClass> = Lazy::new(|ruby| {
@@ -67,6 +70,28 @@ impl RSchema {
     fn resources(ruby: &Ruby, rb_self: &Self) -> RArray {
         ruby.ary_from_iter(rb_self.schema.resources().map(|name| name.to_string()))
     }
+
+    fn principals_for_action(
+        ruby: &Ruby,
+        rb_self: &Self,
+        action: EntityUidWrapper,
+    ) -> Option<RArray> {
+        rb_self
+            .schema
+            .principals_for_action(&action.into())
+            .map(|types| ruby.ary_from_iter(types.map(|name| name.to_string())))
+    }
+
+    fn resources_for_action(
+        ruby: &Ruby,
+        rb_self: &Self,
+        action: EntityUidWrapper,
+    ) -> Option<RArray> {
+        rb_self
+            .schema
+            .resources_for_action(&action.into())
+            .map(|types| ruby.ary_from_iter(types.map(|name| name.to_string())))
+    }
 }
 
 impl<'a> From<&'a RSchema> for &'a Schema {
@@ -97,6 +122,16 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_method("action_groups", method!(RSchema::action_groups, 0))?;
     class.define_method("principals", method!(RSchema::principals, 0))?;
     class.define_method("resources", method!(RSchema::resources, 0))?;
+    class.define_method(
+        "principals_for_action",
+        method!(RSchema::principals_for_action, 1),
+    )?;
+    class.define_method("principals_for", method!(RSchema::principals_for_action, 1))?;
+    class.define_method(
+        "resources_for_action",
+        method!(RSchema::resources_for_action, 1),
+    )?;
+    class.define_method("resources_for", method!(RSchema::resources_for_action, 1))?;
 
     Ok(())
 }

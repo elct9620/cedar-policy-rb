@@ -122,4 +122,96 @@ RSpec.describe CedarPolicy::Schema do
 
     it { is_expected.to eq(%w[Image Image]) }
   end
+
+  describe "#principals_for_action" do
+    subject { CedarPolicy::Schema.new(text).principals_for_action(action) }
+
+    let(:action) { CedarPolicy::EntityUid.new("Action", "view") }
+
+    it { is_expected.to eq(["User"]) }
+
+    context "when the action is a Hash" do
+      let(:action) { { type: "Action", id: "view" } }
+
+      it { is_expected.to eq(["User"]) }
+    end
+
+    context "when the action applies to nothing" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "AdminActions") }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "when the schema does not declare the action" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "share") }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the action is nil" do
+      let(:action) { nil }
+
+      it { expect { subject }.to raise_error(ArgumentError, "no implicit conversion of NilClass into EntityUid") }
+    end
+  end
+
+  describe "#principals_for" do
+    subject { CedarPolicy::Schema.new(text).principals_for(action) }
+
+    let(:action) { CedarPolicy::EntityUid.new("Action", "view") }
+
+    it { is_expected.to eq(["User"]) }
+
+    context "when the schema does not declare the action" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "share") }
+
+      it { is_expected.to be_nil }
+    end
+  end
+
+  describe "#resources_for_action" do
+    subject { CedarPolicy::Schema.new(text).resources_for_action(action) }
+
+    let(:action) { CedarPolicy::EntityUid.new("Action", "view") }
+
+    it { is_expected.to eq(["Image"]) }
+
+    context "when the action is a Hash" do
+      let(:action) { { type: "Action", id: "view" } }
+
+      it { is_expected.to eq(["Image"]) }
+    end
+
+    context "when the action applies to nothing" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "AdminActions") }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "when the schema does not declare the action" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "share") }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the action is nil" do
+      let(:action) { nil }
+
+      it { expect { subject }.to raise_error(ArgumentError, "no implicit conversion of NilClass into EntityUid") }
+    end
+  end
+
+  describe "#resources_for" do
+    subject { CedarPolicy::Schema.new(text).resources_for(action) }
+
+    let(:action) { CedarPolicy::EntityUid.new("Action", "view") }
+
+    it { is_expected.to eq(["Image"]) }
+
+    context "when the schema does not declare the action" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "share") }
+
+      it { is_expected.to be_nil }
+    end
+  end
 end

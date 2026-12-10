@@ -343,7 +343,7 @@ RSpec.describe CedarPolicy::PolicySet do
       policy_set.link("policy0", "policy0@responder", principal: agent, resource: folder)
       request = CedarPolicy::Request.new(agent, CedarPolicy::EntityUid.new("Action", "view"), folder, {})
       response = CedarPolicy::Authorizer.new.authorize(request, policy_set, CedarPolicy::Entities.new)
-      expect(response).to have_attributes(decision: CedarPolicy::Decision::ALLOW)
+      expect(response).to have_attributes(decision: :allow)
     end
 
     context "when a slot is left unfilled" do

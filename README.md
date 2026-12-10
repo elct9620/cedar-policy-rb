@@ -250,11 +250,13 @@ If boolean result is enough, use `#authorized?` method.
 authorizer.authorized?(request, policy_set, entities) # => true
 ```
 
-If you want to get the decision object, use `#authorize` method.
+If you want the decision with why it was made, use `#authorize` method; the decision is `:allow` or `:deny`, also told by `#allow?` and `#deny?`.
 
 ```ruby
 response = authorizer.authorize(request, policy_set, entities)
-response.decision # => CedarPolicy::Decision::ALLOW
+response.decision # => :allow
+response.allow?   # => true
+response.deny?    # => false
 ```
 
 If you want to know why the decision is made, use `#diagnostics` method.

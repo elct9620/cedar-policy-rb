@@ -199,7 +199,7 @@ RSpec.describe CedarPolicy::Request do
         Fiber.new { cedar.authorize(*args) }.resume
       end
 
-      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::ALLOW) }
+      it { is_expected.to have_attributes(decision: :allow) }
       it { is_expected.to have_attributes(diagnostics: have_attributes(errors: be_none)) }
     end
 
@@ -352,7 +352,9 @@ RSpec.describe CedarPolicy::Request do
   describe "#authorize" do
     subject { authorizer.authorize(request, policy_set, entities) }
 
-    it { is_expected.to have_attributes(decision: CedarPolicy::Decision::ALLOW) }
+    it { is_expected.to have_attributes(decision: :allow) }
+    it { is_expected.to be_allow }
+    it { is_expected.not_to be_deny }
     it { is_expected.to have_attributes(diagnostics: be_a(CedarPolicy::Diagnostics)) }
     it { is_expected.to have_attributes(diagnostics: have_attributes(reason: ["policy0"])) }
     it { is_expected.to have_attributes(diagnostics: have_attributes(errors: be_none)) }
@@ -368,7 +370,9 @@ RSpec.describe CedarPolicy::Request do
         POLICY
       end
 
-      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::DENY) }
+      it { is_expected.to have_attributes(decision: :deny) }
+      it { is_expected.not_to be_allow }
+      it { is_expected.to be_deny }
       it {
         is_expected.to have_attributes(diagnostics: have_attributes(errors: be_none))
       }
@@ -392,7 +396,7 @@ RSpec.describe CedarPolicy::Request do
         )
       end
 
-      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::DENY) }
+      it { is_expected.to have_attributes(decision: :deny) }
       it {
         is_expected.to have_attributes(
           diagnostics: have_attributes(
@@ -450,7 +454,7 @@ RSpec.describe CedarPolicy::Request do
         end
       end
 
-      it { is_expected.to have_attributes(decision: CedarPolicy::Decision::DENY) }
+      it { is_expected.to have_attributes(decision: :deny) }
       it { is_expected.to have_attributes(diagnostics: have_attributes(reason: ["guard#1"])) }
     end
   end

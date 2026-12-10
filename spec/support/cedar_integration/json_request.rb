@@ -13,7 +13,7 @@ module CedarIntegration
 
     def actual
       response = CedarPolicy::Authorizer.new.authorize(build_request, *test.policies_and_entities)
-      decision = response.decision == CedarPolicy::Decision::ALLOW ? "allow" : "deny"
+      decision = response.decision.to_s
       diagnostics = response.diagnostics
       { decision: decision, reason: diagnostics.reason.sort, errors: diagnostics.errors.map(&:policy_id).sort }
     end

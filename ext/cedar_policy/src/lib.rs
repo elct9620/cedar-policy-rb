@@ -2,7 +2,6 @@ use magnus::{value::Lazy, Error, RModule, Ruby};
 
 mod authorizer;
 mod context;
-mod decision;
 mod diagnostics;
 mod entities;
 mod entity_uid;
@@ -28,7 +27,6 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     error::init(ruby)?;
     entity_uid::init(ruby)?;
     entities::init(ruby)?;
-    decision::init(ruby)?;
     diagnostics::init(ruby)?;
     context::init(ruby)?;
     authorizer::init(ruby, &module)?;

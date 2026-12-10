@@ -4,7 +4,10 @@ use magnus::{
     Value,
 };
 
-use crate::{error::SCHEMA_ERROR, stack::with_parser_stack, utils::new_diagnostic, CEDAR_POLICY};
+use crate::{
+    entity_uid::to_euid_value, error::SCHEMA_ERROR, stack::with_parser_stack,
+    utils::new_diagnostic, CEDAR_POLICY,
+};
 
 static SCHEMA_WARNING: Lazy<RClass> = Lazy::new(|ruby| {
     ruby.get_inner(&CEDAR_POLICY)
@@ -44,6 +47,18 @@ impl RSchema {
     fn warnings(ruby: &Ruby, rb_self: &Self) -> RArray {
         ruby.ary_from_iter(rb_self.warnings.iter().map(SchemaWarningWrapper))
     }
+
+    fn entity_types(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(rb_self.schema.entity_types().map(|name| name.to_string()))
+    }
+
+    fn actions(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(rb_self.schema.actions().map(to_euid_value))
+    }
+
+    fn action_groups(ruby: &Ruby, rb_self: &Self) -> RArray {
+        ruby.ary_from_iter(rb_self.schema.action_groups().map(to_euid_value))
+    }
 }
 
 impl<'a> From<&'a RSchema> for &'a Schema {
@@ -69,6 +84,9 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("new", function!(RSchema::new, 1))?;
     class.define_singleton_method("from_json", function!(RSchema::from_json, 1))?;
     class.define_method("warnings", method!(RSchema::warnings, 0))?;
+    class.define_method("entity_types", method!(RSchema::entity_types, 0))?;
+    class.define_method("actions", method!(RSchema::actions, 0))?;
+    class.define_method("action_groups", method!(RSchema::action_groups, 0))?;
 
     Ok(())
 }

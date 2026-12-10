@@ -127,6 +127,22 @@ RSpec.describe CedarPolicy::Request do
 
       it { is_expected.to be_truthy }
     end
+
+    context "when a deeply nested policy is evaluated in a Fiber of another Thread" do
+      # On glibc this Fiber's stack lies above its thread's, where Cedar cannot measure it;
+      # records nested 90 deep overflowed it without a fresh stack.
+      let(:policy_set) do
+        record = (1..90).reduce('"admin"') { |inner, _| "{ a: #{inner} }" }
+        CedarPolicy::PolicySet.new("permit (principal, action, resource) when { #{record} == #{record} };")
+      end
+
+      it "authorizes on a fresh stack" do
+        cedar = authorizer
+        args = [request, policy_set, entities]
+        decision = CedarPolicy.with_fresh_stack { Thread.new { Fiber.new { cedar.authorized?(*args) }.resume }.value }
+        expect(decision).to be_truthy
+      end
+    end
   end
 
   describe "with role parents" do

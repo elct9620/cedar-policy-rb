@@ -307,7 +307,17 @@ policy.annotations # => {"id" => "AdminCanView"}
 
 > The `#[]` method, also named `#policy`, returns `nil` when the policy is not found.
 
-> Authorizing gives the same decision in any thread or fiber, Alpine (musl) included. One limit remains on Linux: inside a Fiber started from a Thread other than the main one, evaluating an expression nested about 70 levels deep, such as records within records, can overflow the Fiber's stack and crash the process instead of failing with `recursion limit reached`; `DEFAULT_DEPTH_LIMIT` does not prevent it.
+Authorizing gives the same decision in any thread or fiber, Alpine (musl) included. Inside a Fiber started from a Thread other than the main one, Cedar cannot tell how much of the Fiber's stack is left: on Linux, evaluating an expression nested about 70 levels deep, such as records within records, can overflow it and crash the process instead of failing with `recursion limit reached`, within `DEFAULT_DEPTH_LIMIT`. Where Cedar runs in such a Fiber, as in a server like Falcon, call it within `CedarPolicy.with_fresh_stack`:
+
+```ruby
+CedarPolicy.with_fresh_stack do
+  authorizer.authorized?(request, policy_set, entities)
+end
+```
+
+Only the calls into Cedar within the block run on a fresh stack, those of fibers and threads it starts included, so wrapping more, such as a whole request, slows nothing else.
+
+> A fresh stack is allocated on each call: authorizing took about five times as long within the block in our measurement.
 
 ### Validator
 

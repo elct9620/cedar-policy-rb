@@ -14,12 +14,29 @@ pub const SAFE_DEPTH_LIMIT: usize = 300;
 /// Cedar fails closed ("recursion limit reached") when `stacker` reports less than 100 KiB of
 /// stack left, but `stacker` measures against the thread's pthread stack: on musl the main thread
 /// reports only its mapped part, and a Ruby Fiber runs on a stack of its own. Where the reported
-/// room is short, `f` runs on a fresh stack whose limit `stacker` knows exactly.
+/// room is short, `f` runs on a fresh stack whose limit `stacker` knows exactly. A Fiber whose
+/// stack lies above its thread's looks to `stacker` as if it had room without end, so within
+/// `CedarPolicy.with_fresh_stack` `f` always runs on a fresh stack.
 ///
 /// `f` must not call into Ruby: the garbage collector does not scan the fresh stack.
 pub fn with_cedar_stack<T>(f: impl FnOnce() -> T) -> T {
     const RED_ZONE: usize = 256 * 1024;
-    stacker::maybe_grow(RED_ZONE, STACK_SIZE, f)
+    if fresh_stack() {
+        stacker::grow(STACK_SIZE, f)
+    } else {
+        stacker::maybe_grow(RED_ZONE, STACK_SIZE, f)
+    }
+}
+
+fn fresh_stack() -> bool {
+    Ruby::get()
+        .ok()
+        .and_then(|ruby| {
+            ruby.get_inner(&CEDAR_POLICY)
+                .funcall("fresh_stack?", ())
+                .ok()
+        })
+        .unwrap_or(false)
 }
 
 /// Cedar's parser checks no stack at all, so `f` always runs on a fresh stack of

@@ -3,6 +3,7 @@
 require "json"
 
 require_relative "cedar_policy/version"
+require_relative "cedar_policy/error"
 require_relative "cedar_policy/json_serializable"
 require_relative "cedar_policy/fresh_stack"
 require_relative "cedar_policy/entity_uid"

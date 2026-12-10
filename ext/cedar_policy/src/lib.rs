@@ -25,7 +25,6 @@ static CEDAR_POLICY: Lazy<RModule> = Lazy::new(|ruby| ruby.define_module("CedarP
 fn init(ruby: &Ruby) -> Result<(), Error> {
     let module = ruby.get_inner(&CEDAR_POLICY);
 
-    error::init(ruby)?;
     stack::init(ruby)?;
     diagnostics::init(ruby)?;
     authorizer::init(ruby, &module)?;

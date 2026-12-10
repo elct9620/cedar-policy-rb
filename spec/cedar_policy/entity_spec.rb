@@ -56,6 +56,18 @@ RSpec.describe CedarPolicy::Entity do
     let(:other) { CedarPolicy::Entity.new(uid) }
 
     it { is_expected.to be_eql(other) }
+
+    context "when the other has different attributes" do
+      let(:other) { CedarPolicy::Entity.new(uid, attrs: { role: "admin" }) }
+
+      it { is_expected.not_to be_eql(other) }
+    end
+
+    context "when the other has different tags" do
+      let(:other) { CedarPolicy::Entity.new(uid, tags: { level: 1 }) }
+
+      it { is_expected.not_to be_eql(other) }
+    end
   end
 
   describe "#to_hash" do

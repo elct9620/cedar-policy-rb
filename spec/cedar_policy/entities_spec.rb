@@ -33,6 +33,12 @@ RSpec.describe CedarPolicy::Entities do
     subject(:entities) { CedarPolicy::Entities.new([entity, other_entity]) }
 
     it { is_expected.to be_one }
+
+    context "when they have different attributes" do
+      let(:other_entity) { CedarPolicy::Entity.new(uid, attrs: { role: "admin" }) }
+
+      it { is_expected.to contain_exactly(entity, other_entity) }
+    end
   end
 
   describe "with hash entity" do

@@ -19,7 +19,7 @@ module CedarPolicy
     end
 
     def hash
-      [self.class, @uid].hash
+      [self.class, @uid, @attrs, @parents, @tags].hash
     end
 
     def to_hash

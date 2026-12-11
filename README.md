@@ -204,7 +204,7 @@ SCHEMA
 
 Both raise `CedarPolicy::SchemaError` when the schema is invalid, whether its syntax is wrong or it refers to an undeclared type.
 
-List the entity types and actions it declares, the action groups among them, and the entity types its actions take as the principal or the resource, in no particular order:
+List the entity types and actions it declares, the action groups among them, the entity types its actions take as the principal or the resource, and the actions that take a given principal and resource type, in no particular order:
 
 ```ruby
 schema.entity_types  # => ["Image", "User"]
@@ -216,6 +216,7 @@ schema.resources     # => ["Image", "Image"]
 action = CedarPolicy::EntityUid.new("Action", "view") # or { type: "Action", id: "view" }
 schema.principals_for(action:) # => ["User"], or nil
 schema.resources_for(action:)  # => ["Image"], or nil
+schema.actions_for(principal: "User", resource: "Image") # => [Action::"delete", Action::"view"]
 ```
 
 A Cedar schema may still declare a name that shadows another, such as an entity named after a builtin type. Cedar accepts it and reports a warning.
@@ -367,7 +368,7 @@ Templates are checked with their slots open, and each linked policy with the ent
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates and entity IDs, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs and entity types, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
 A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
 

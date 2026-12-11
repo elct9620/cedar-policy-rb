@@ -1,4 +1,4 @@
-use cedar_policy::{Schema, SchemaWarning};
+use cedar_policy::{EntityTypeName, Schema, SchemaWarning};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
@@ -8,7 +8,7 @@ use magnus::{
 
 use crate::{
     entity_uid::{to_euid_value, EntityUidWrapper},
-    error::SCHEMA_ERROR,
+    error::{PARSE_ERROR, SCHEMA_ERROR},
     stack::with_parser_stack,
     utils::new_diagnostic,
     CEDAR_POLICY,
@@ -115,6 +115,38 @@ impl RSchema {
         let kwargs = get_kwargs::<_, (EntityUidWrapper,), (), ()>(keywords, &["action"], &[])?;
         Ok(kwargs.required.0)
     }
+
+    fn actions_for_principal_and_resource(
+        ruby: &Ruby,
+        rb_self: &Self,
+        principal: String,
+        resource: String,
+    ) -> Result<RArray, Error> {
+        let principal = to_entity_type(ruby, &principal)?;
+        let resource = to_entity_type(ruby, &resource)?;
+        Ok(ruby.ary_from_iter(
+            rb_self
+                .schema
+                .actions_for_principal_and_resource(&principal, &resource)
+                .map(to_euid_value),
+        ))
+    }
+
+    fn actions_for(ruby: &Ruby, rb_self: &Self, args: &[Value]) -> Result<RArray, Error> {
+        let args = scan_args::<(), (), (), (), RHash, ()>(args)?;
+        let kwargs = get_kwargs::<_, (String, String), (), ()>(
+            args.keywords,
+            &["principal", "resource"],
+            &[],
+        )?;
+        let (principal, resource) = kwargs.required;
+        Self::actions_for_principal_and_resource(ruby, rb_self, principal, resource)
+    }
+}
+
+fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
+    name.parse::<EntityTypeName>()
+        .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
 }
 
 impl<'a> From<&'a RSchema> for &'a Schema {
@@ -155,6 +187,11 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
         method!(RSchema::resources_for_action, 1),
     )?;
     class.define_method("resources_for", method!(RSchema::resources_for, -1))?;
+    class.define_method(
+        "actions_for_principal_and_resource",
+        method!(RSchema::actions_for_principal_and_resource, 2),
+    )?;
+    class.define_method("actions_for", method!(RSchema::actions_for, -1))?;
 
     Ok(())
 }

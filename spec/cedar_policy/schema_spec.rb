@@ -226,4 +226,58 @@ RSpec.describe CedarPolicy::Schema do
       it { expect { subject }.to raise_error(ArgumentError, /wrong number of arguments/) }
     end
   end
+
+  describe "#actions_for_principal_and_resource" do
+    subject { CedarPolicy::Schema.new(text).actions_for_principal_and_resource(principal, resource) }
+
+    let(:principal) { "User" }
+    let(:resource) { "Image" }
+
+    it { is_expected.to contain_exactly(*%w[delete view].map { CedarPolicy::EntityUid.new("Action", _1) }) }
+
+    context "when no action takes the types" do
+      let(:resource) { "User" }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "when the schema does not declare the type" do
+      let(:principal) { "Admin" }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "when the type does not parse" do
+      let(:principal) { "User::" }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the type is not a String" do
+      let(:resource) { nil }
+
+      it { expect { subject }.to raise_error(TypeError, /into String/) }
+    end
+  end
+
+  describe "#actions_for" do
+    subject { CedarPolicy::Schema.new(text).actions_for(principal:, resource:) }
+
+    let(:principal) { "User" }
+    let(:resource) { "Image" }
+
+    it { is_expected.to contain_exactly(*%w[delete view].map { CedarPolicy::EntityUid.new("Action", _1) }) }
+
+    context "when no action takes the types" do
+      let(:resource) { "User" }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "when the types are not given by the keywords" do
+      subject { CedarPolicy::Schema.new(text).actions_for(principal, resource) }
+
+      it { expect { subject }.to raise_error(ArgumentError, /wrong number of arguments/) }
+    end
+  end
 end

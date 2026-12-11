@@ -3,7 +3,8 @@
 RSpec.describe CedarPolicy::Schema do
   let(:text) do
     <<~SCHEMA
-      entity User;
+      entity Role;
+      entity User in [Role];
       entity Image { owner: User };
       action AdminActions;
       action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
@@ -84,7 +85,7 @@ RSpec.describe CedarPolicy::Schema do
   describe "#entity_types" do
     subject { CedarPolicy::Schema.new(text).entity_types }
 
-    it { is_expected.to contain_exactly("Image", "User") }
+    it { is_expected.to contain_exactly("Image", "Role", "User") }
 
     context "when the schema is in a namespace" do
       let(:text) { "namespace App { entity User; }" }
@@ -278,6 +279,65 @@ RSpec.describe CedarPolicy::Schema do
       subject { CedarPolicy::Schema.new(text).actions_for(principal, resource) }
 
       it { expect { subject }.to raise_error(ArgumentError, /wrong number of arguments/) }
+    end
+  end
+
+  describe "#ancestors" do
+    subject { CedarPolicy::Schema.new(text).ancestors(entity_type) }
+
+    let(:entity_type) { "User" }
+
+    it { is_expected.to eq(["Role"]) }
+
+    context "when its parent has a parent" do
+      let(:text) { "entity Role; entity Group in [Role]; entity User in [Group];" }
+
+      it { is_expected.to contain_exactly("Group", "Role") }
+    end
+
+    context "when the type has no parents" do
+      let(:entity_type) { "Role" }
+
+      it { is_expected.to eq([]) }
+    end
+
+    context "when the schema does not declare the type" do
+      let(:entity_type) { "Admin" }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the schema is in a namespace" do
+      let(:text) { "namespace App { entity Role; entity User in [Role]; }" }
+      let(:entity_type) { "App::User" }
+
+      it { is_expected.to eq(["App::Role"]) }
+    end
+
+    context "when the type does not parse" do
+      let(:entity_type) { "User::" }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the type is not a String" do
+      let(:entity_type) { nil }
+
+      it { expect { subject }.to raise_error(TypeError, /into String/) }
+    end
+  end
+
+  describe "#ancestors_of" do
+    subject { CedarPolicy::Schema.new(text).ancestors_of(entity_type) }
+
+    let(:entity_type) { "User" }
+
+    it { is_expected.to eq(["Role"]) }
+
+    context "when the schema does not declare the type" do
+      let(:entity_type) { "Admin" }
+
+      it { is_expected.to be_nil }
     end
   end
 end

@@ -142,6 +142,18 @@ impl RSchema {
         let (principal, resource) = kwargs.required;
         Self::actions_for_principal_and_resource(ruby, rb_self, principal, resource)
     }
+
+    fn ancestors(
+        ruby: &Ruby,
+        rb_self: &Self,
+        entity_type: String,
+    ) -> Result<Option<RArray>, Error> {
+        let entity_type = to_entity_type(ruby, &entity_type)?;
+        Ok(rb_self
+            .schema
+            .ancestors(&entity_type)
+            .map(|types| ruby.ary_from_iter(types.map(|name| name.to_string()))))
+    }
 }
 
 fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
@@ -192,6 +204,8 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
         method!(RSchema::actions_for_principal_and_resource, 2),
     )?;
     class.define_method("actions_for", method!(RSchema::actions_for, -1))?;
+    class.define_method("ancestors", method!(RSchema::ancestors, 1))?;
+    class.define_method("ancestors_of", method!(RSchema::ancestors, 1))?;
 
     Ok(())
 }

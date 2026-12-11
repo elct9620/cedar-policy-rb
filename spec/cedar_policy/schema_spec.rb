@@ -340,4 +340,39 @@ RSpec.describe CedarPolicy::Schema do
       it { is_expected.to be_nil }
     end
   end
+
+  describe "#action_entities" do
+    subject { CedarPolicy::Schema.new(text).action_entities }
+
+    let(:admin) { CedarPolicy::EntityUid.new("Action", "AdminActions") }
+
+    it { is_expected.to be_a(CedarPolicy::Entities) }
+
+    it do
+      is_expected.to contain_exactly(
+        have_attributes(uid: admin, parents: Set[]),
+        have_attributes(uid: CedarPolicy::EntityUid.new("Action", "view"), parents: Set[admin]),
+        have_attributes(uid: CedarPolicy::EntityUid.new("Action", "delete"), parents: Set[admin])
+      )
+    end
+
+    context "when an action group is in another" do
+      let(:text) { "action AdminActions; action ImageActions in [AdminActions]; action view in [ImageActions];" }
+
+      it do
+        is_expected.to include(
+          have_attributes(
+            uid: CedarPolicy::EntityUid.new("Action", "view"),
+            parents: Set[CedarPolicy::EntityUid.new("Action", "ImageActions"), admin]
+          )
+        )
+      end
+    end
+
+    context "when the schema declares no action" do
+      let(:text) { "entity User;" }
+
+      it { is_expected.to be_none }
+    end
+  end
 end

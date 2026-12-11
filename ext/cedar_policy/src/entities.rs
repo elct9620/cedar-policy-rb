@@ -5,7 +5,7 @@ use magnus::{
     Error, Module, RClass, Ruby, TryConvert, Value,
 };
 
-static ENTITIES: Lazy<RClass> =
+pub static ENTITIES: Lazy<RClass> =
     Lazy::new(|ruby| ruby.get_inner(&CEDAR_POLICY).const_get("Entities").unwrap());
 
 pub struct EntitiesWrapper(Entities);

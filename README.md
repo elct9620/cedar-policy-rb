@@ -226,6 +226,14 @@ List the entity types that an entity of a type can be in, directly or through an
 schema.ancestors_of("User") # => ["Role"], or nil
 ```
 
+Read the actions as entities whose parents are the action groups they are in, directly or through another, in no particular order:
+
+```ruby
+admin = CedarPolicy::EntityUid.new("Action", "AdminActions")
+schema.action_entities.select { |action| action.parents.include?(admin) }.map(&:uid)
+# => [Action::"delete", Action::"view"]
+```
+
 A Cedar schema may still declare a name that shadows another, such as an entity named after a builtin type. Cedar accepts it and reports a warning.
 
 ```ruby

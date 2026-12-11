@@ -214,8 +214,8 @@ schema.principals    # => ["User", "User"], once for each action that takes it
 schema.resources     # => ["Image", "Image"]
 
 action = CedarPolicy::EntityUid.new("Action", "view") # or { type: "Action", id: "view" }
-schema.principals_for(action) # => ["User"], or nil
-schema.resources_for(action)  # => ["Image"], or nil
+schema.principals_for(action:) # => ["User"], or nil
+schema.resources_for(action:)  # => ["Image"], or nil
 ```
 
 A Cedar schema may still declare a name that shadows another, such as an entity named after a builtin type. Cedar accepts it and reports a warning.

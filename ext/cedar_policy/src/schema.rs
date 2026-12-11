@@ -1,7 +1,9 @@
 use cedar_policy::{Schema, SchemaWarning};
 use magnus::{
-    function, method, value::Lazy, Error, IntoValue, Module, Object, RArray, RClass, RModule, Ruby,
-    Value,
+    function, method,
+    scan_args::{get_kwargs, scan_args},
+    value::Lazy,
+    Error, IntoValue, Module, Object, RArray, RClass, RHash, RModule, Ruby, Value,
 };
 
 use crate::{
@@ -92,6 +94,27 @@ impl RSchema {
             .resources_for_action(&action.into())
             .map(|types| ruby.ary_from_iter(types.map(|name| name.to_string())))
     }
+
+    fn principals_for(
+        ruby: &Ruby,
+        rb_self: &Self,
+        args: &[Value],
+    ) -> Result<Option<RArray>, Error> {
+        let args = scan_args::<(), (), (), (), RHash, ()>(args)?;
+        let action = Self::action_keyword(args.keywords)?;
+        Ok(Self::principals_for_action(ruby, rb_self, action))
+    }
+
+    fn resources_for(ruby: &Ruby, rb_self: &Self, args: &[Value]) -> Result<Option<RArray>, Error> {
+        let args = scan_args::<(), (), (), (), RHash, ()>(args)?;
+        let action = Self::action_keyword(args.keywords)?;
+        Ok(Self::resources_for_action(ruby, rb_self, action))
+    }
+
+    fn action_keyword(keywords: RHash) -> Result<EntityUidWrapper, Error> {
+        let kwargs = get_kwargs::<_, (EntityUidWrapper,), (), ()>(keywords, &["action"], &[])?;
+        Ok(kwargs.required.0)
+    }
 }
 
 impl<'a> From<&'a RSchema> for &'a Schema {
@@ -126,12 +149,12 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
         "principals_for_action",
         method!(RSchema::principals_for_action, 1),
     )?;
-    class.define_method("principals_for", method!(RSchema::principals_for_action, 1))?;
+    class.define_method("principals_for", method!(RSchema::principals_for, -1))?;
     class.define_method(
         "resources_for_action",
         method!(RSchema::resources_for_action, 1),
     )?;
-    class.define_method("resources_for", method!(RSchema::resources_for_action, 1))?;
+    class.define_method("resources_for", method!(RSchema::resources_for, -1))?;
 
     Ok(())
 }

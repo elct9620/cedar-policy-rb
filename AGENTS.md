@@ -10,7 +10,7 @@ It gives Ruby applications the capability of policy as code.
 | Topic | Rule |
 |---|---|
 | Behavior | Follow upstream Cedar semantics; check the `cedar-policy` crate source in `~/.cargo/registry` |
-| Binding | Opaque objects use `#[magnus::wrap]` as `RXxx`; a class with no Rust behavior is defined in `lib/`, and Rust only looks it up; value objects use `XxxWrapper` into such a class; Ruby values reach Rust as JSON by `#as_json` through `JSONSerializable` |
+| Binding | Opaque objects use `#[magnus::wrap]` as `RXxx`; a class with no Rust behavior is defined in `lib/`, and Rust only looks it up; a value object that needs Cedar to read its input stays in `lib/` and gets a private method from Rust; value objects use `XxxWrapper` into such a class; Ruby values reach Rust as JSON by `#as_json` through `JSONSerializable` |
 | Value objects | `Data.define` only for static data Rust hands back, with no input to coerce; otherwise a plain class, since building Ruby objects dominates binding cost; when unsure, measure with `rake bench` |
 | Errors | Raised errors inherit `CedarPolicy::Error`, named for the object not built or not changed, with upstream `to_string`; returned diagnostics are plain objects beside their result; Ruby errors only for inputs that cannot convert |
 | Testing | Run `rake compile` after a Rust change; specs load the compiled extension |

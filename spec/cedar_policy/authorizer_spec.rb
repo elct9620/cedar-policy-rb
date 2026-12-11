@@ -373,6 +373,13 @@ RSpec.describe CedarPolicy::Request do
       it { expect { subject }.to raise_error(CedarPolicy::ContextError, /too many digits/) }
     end
 
+    context "when it is a Duration" do
+      let(:value) { CedarPolicy::Duration.new("90m") }
+      let(:literal) { 'duration("1h30m")' }
+
+      it { is_expected.to be_truthy }
+    end
+
     context "when it is an entity attribute" do
       let(:policy) { "permit(principal, action, resource) when { resource.at == #{literal} };" }
       let(:ctx) { CedarPolicy::Context.new }

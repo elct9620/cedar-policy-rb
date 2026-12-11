@@ -4,6 +4,7 @@ mod authorizer;
 mod constraint;
 mod context;
 mod diagnostics;
+mod duration;
 mod entities;
 mod entity_uid;
 mod error;
@@ -27,6 +28,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
 
     stack::init(ruby)?;
     diagnostics::init(ruby)?;
+    duration::init(ruby, &module)?;
     authorizer::init(ruby, &module)?;
     request::init(ruby, &module)?;
     response::init(ruby)?;

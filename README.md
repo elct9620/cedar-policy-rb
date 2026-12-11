@@ -291,9 +291,13 @@ Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/
 | `Date` | `datetime` at its midnight in UTC |
 | `IPAddr` | `ipaddr`, with its prefix |
 | `BigDecimal` | `decimal`; Cedar raises for more than four fraction digits |
+| `CedarPolicy::Duration`, from the text Cedar's `duration()` reads, which raises `CedarPolicy::ParseError` when Cedar cannot read it | `duration`; two of the same length are equal, as in Cedar |
 
 ```ruby
-ctx = CedarPolicy::Context.new({ now: Time.now, ip: IPAddr.new("10.0.0.1"), amount: BigDecimal("9.99") })
+ctx = CedarPolicy::Context.new({
+  now: Time.now, ip: IPAddr.new("10.0.0.1"), amount: BigDecimal("9.99"),
+  ttl: CedarPolicy::Duration.new("1h30m")
+})
 ```
 
 With a `Schema`, Cedar reads the entities by their declared types: an attribute declared as an entity takes `{ type:, id: }`, and the actions of the schema join the entities, so `action in` matches an action group. The authorizer raises `CedarPolicy::EntitiesError` when the entities do not conform to the schema.
@@ -387,7 +391,7 @@ Templates are checked with their slots open, and each linked policy with the ent
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs and entity types, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs, entity types and durations, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
 A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
 

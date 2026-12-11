@@ -5,7 +5,7 @@ module CedarPolicy
   # Each subclass names the object that cannot be built or changed.
   class Error < StandardError; end
 
-  # A policy, template, policy set, entity ID or entity type that does not parse.
+  # A policy, template, policy set, entity ID, entity type or duration that does not parse.
   class ParseError < Error; end
 
   # A schema that does not parse or is not valid.

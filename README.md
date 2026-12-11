@@ -292,12 +292,21 @@ Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/
 | `IPAddr` | `ipaddr`, with its prefix |
 | `BigDecimal` | `decimal`; Cedar raises for more than four fraction digits |
 | `CedarPolicy::Duration`, from the text Cedar's `duration()` reads, which raises `CedarPolicy::ParseError` when Cedar cannot read it | `duration`; two of the same length are equal, as in Cedar |
+| Rails' `ActiveSupport::Duration` | `duration` to the millisecond; months and years raise `ArgumentError`, as their length varies |
 
 ```ruby
 ctx = CedarPolicy::Context.new({
   now: Time.now, ip: IPAddr.new("10.0.0.1"), amount: BigDecimal("9.99"),
   ttl: CedarPolicy::Duration.new("1h30m")
 })
+```
+
+ActiveSupport stays optional. When it is loaded before `cedar_policy`, as in a Rails application, `ActiveSupport::Duration` is supported at once. Otherwise require its support after both:
+
+```ruby
+require "cedar_policy"
+require "active_support"
+require "cedar_policy/active_support"
 ```
 
 With a `Schema`, Cedar reads the entities by their declared types: an attribute declared as an entity takes `{ type:, id: }`, and the actions of the schema join the entities, so `action in` matches an action group. The authorizer raises `CedarPolicy::EntitiesError` when the entities do not conform to the schema.

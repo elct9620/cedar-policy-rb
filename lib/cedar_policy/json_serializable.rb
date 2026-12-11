@@ -34,10 +34,16 @@ module CedarPolicy
     end
     using self
 
+    # The Cedar form of types from a library this gem does not depend on, by their class, which an
+    # optional file such as cedar_policy/active_support registers
+    CONVERTERS = {} # rubocop:disable Style/MutableConstant
+    private_constant :CONVERTERS
+
     # A Time is what answers is_a?(Time), as Rails' TimeWithZone does too; #getutc gives the plain
     # Time the refinement reads.
     CODER = JSON::Coder.new do |value, *|
       next value.getutc.as_json if value.is_a?(Time)
+      next CONVERTERS[value.class].call(value) if CONVERTERS.key?(value.class)
 
       case value
       when JSONSerializable, Date, IPAddr, BigDecimal then value.as_json

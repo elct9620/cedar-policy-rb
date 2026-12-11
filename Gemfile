@@ -5,6 +5,7 @@ source "https://rubygems.org"
 # Specify your gem's dependencies in cedar_policy.gemspec
 gemspec
 
+gem "activesupport", "~> 8.1"
 gem "benchmark-ips", "~> 2.15"
 gem "rake", "~> 13.4"
 

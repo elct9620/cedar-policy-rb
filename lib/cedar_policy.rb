@@ -30,3 +30,6 @@ begin
 rescue LoadError
   require "cedar_policy/cedar_policy"
 end
+
+# ActiveSupport stays optional: its types join only when the application has loaded it
+require_relative "cedar_policy/active_support" if defined?(ActiveSupport)

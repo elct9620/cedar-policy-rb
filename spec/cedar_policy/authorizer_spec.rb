@@ -1,5 +1,11 @@
 # frozen_string_literal: true
 
+require "active_support"
+require "active_support/core_ext/integer/time"
+require "active_support/core_ext/numeric/time"
+# spec_helper loads cedar_policy before ActiveSupport, so its support is required by hand
+require "cedar_policy/active_support"
+
 RSpec.describe CedarPolicy::Request do
   let(:principal) { CedarPolicy::EntityUid.new("User", "1") }
   let(:action) { CedarPolicy::EntityUid.new("Action", "view") }
@@ -378,6 +384,34 @@ RSpec.describe CedarPolicy::Request do
       let(:literal) { 'duration("1h30m")' }
 
       it { is_expected.to be_truthy }
+    end
+
+    context "when it is a Rails duration" do
+      let(:value) { 1.5.days }
+      let(:literal) { 'duration("36h")' }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a Rails duration of weeks and hours" do
+      let(:value) { 1.week + 2.hours }
+      let(:literal) { 'duration("7d2h")' }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a negative Rails duration" do
+      let(:value) { -1.day }
+      let(:literal) { 'duration("-1d")' }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a Rails duration in months, whose length varies" do
+      let(:value) { 1.month }
+      let(:literal) { 'duration("30d")' }
+
+      it { expect { subject }.to raise_error(ArgumentError, /months/) }
     end
 
     context "when it is an entity attribute" do

@@ -195,7 +195,8 @@ A [schema](https://docs.cedarpolicy.com/schema/schema.html) declares the entity 
 
 ```ruby
 schema = CedarPolicy::Schema.new(<<~SCHEMA) # or CedarPolicy::Schema.from_json(json)
-  entity User;
+  entity Role;
+  entity User in [Role];
   entity Image { owner: User };
   action AdminActions;
   action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
@@ -207,7 +208,7 @@ Both raise `CedarPolicy::SchemaError` when the schema is invalid, whether its sy
 List the entity types and actions it declares, the action groups among them, the entity types its actions take as the principal or the resource, and the actions that take a given principal and resource type, in no particular order:
 
 ```ruby
-schema.entity_types  # => ["Image", "User"]
+schema.entity_types  # => ["Image", "Role", "User"]
 schema.actions       # => [Action::"AdminActions", Action::"delete", Action::"view"]
 schema.action_groups # => [Action::"AdminActions"]
 schema.principals    # => ["User", "User"], once for each action that takes it
@@ -217,6 +218,12 @@ action = CedarPolicy::EntityUid.new("Action", "view") # or { type: "Action", id:
 schema.principals_for(action:) # => ["User"], or nil
 schema.resources_for(action:)  # => ["Image"], or nil
 schema.actions_for(principal: "User", resource: "Image") # => [Action::"delete", Action::"view"]
+```
+
+List the entity types that an entity of a type can be in, directly or through another, in no particular order:
+
+```ruby
+schema.ancestors_of("User") # => ["Role"], or nil
 ```
 
 A Cedar schema may still declare a name that shadows another, such as an entity named after a builtin type. Cedar accepts it and reports a warning.

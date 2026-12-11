@@ -31,8 +31,6 @@ module CedarPolicy
       }
     end
 
-    def as_json(*) = to_hash
-
     private
 
     # Like the uids of a Request: an EntityUid, or an object convertible to a Hash with :type and :id

@@ -25,6 +25,6 @@ module CedarPolicy
 
     def to_s = @value
     def inspect = "duration(#{@value.inspect})"
-    def as_json(*) = { __extn: { fn: "duration", arg: @value } }
+    def as_json(*) = { "__extn" => { "fn" => "duration", "arg" => @value } }
   end
 end

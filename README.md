@@ -317,10 +317,12 @@ entities = CedarPolicy::Entities.new([
 ], schema: schema)
 ```
 
-`EntityUid`, `Entity`, `Entities`, and `Context` write the Cedar JSON format by `#as_json` and `#to_json`, as the `json` library and Rails expect.
+`EntityUid`, `Duration`, `Entity`, `Entities`, and `Context` write the Cedar JSON format by `#as_json` and `#to_json`, as the `json` library and Rails expect. `#as_json` gives what `#to_json` writes, read back with `String` keys, so the extension values above keep their Cedar form inside any other value, even when Rails writes it.
 
 ```ruby
 CedarPolicy::EntityUid.new("User", "1").to_json # => {"__entity":{"type":"User","id":"1"}}
+CedarPolicy::Context.new({ at: Time.utc(2026) }).as_json
+# => {"at" => {"__extn" => {"fn" => "datetime", "arg" => "2026-01-01T00:00:00.000Z"}}}
 ```
 
 ### Authorizer

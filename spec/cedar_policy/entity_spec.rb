@@ -88,7 +88,16 @@ RSpec.describe CedarPolicy::Entity do
   describe "#as_json" do
     subject { entity.as_json }
 
-    it { is_expected.to eq(entity.to_hash) }
+    let(:entity) { CedarPolicy::Entity.new(uid, attrs: { since: Time.utc(2026, 1, 2) }) }
+
+    it { is_expected.to eq(JSON.parse(entity.to_json)) }
+    it { is_expected.to include("uid" => { "__entity" => { "type" => "User", "id" => "1" } }) }
+
+    it "writes its values as Cedar reads them" do
+      expect(entity.as_json["attrs"]).to eq(
+        "since" => { "__extn" => { "fn" => "datetime", "arg" => "2026-01-02T00:00:00.000Z" } }
+      )
+    end
   end
 
   describe "#to_json" do

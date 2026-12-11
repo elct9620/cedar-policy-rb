@@ -10,6 +10,5 @@ module CedarPolicy
     end
 
     def to_hash = Hash(@context)
-    def as_json(*) = to_hash
   end
 end

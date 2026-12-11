@@ -38,7 +38,7 @@ RSpec.describe CedarPolicy::EntityUid do
   describe "#as_json" do
     subject { uid.as_json }
 
-    it { is_expected.to eq(__entity: { type: "User", id: "1" }) }
+    it { is_expected.to eq("__entity" => { "type" => "User", "id" => "1" }) }
   end
 
   describe "#to_json" do

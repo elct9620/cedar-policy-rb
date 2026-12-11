@@ -34,6 +34,6 @@ module CedarPolicy
     end
 
     # Without a schema, Cedar reads a value as an entity reference only in the `__entity` form.
-    def as_json(*) = { __entity: to_hash }
+    def as_json(*) = { "__entity" => { "type" => @type_name, "id" => @id } }
   end
 end

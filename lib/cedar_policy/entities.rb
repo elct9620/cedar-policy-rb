@@ -25,6 +25,5 @@ module CedarPolicy
     end
 
     def to_ary = @entities.to_a
-    def as_json(*) = to_ary
   end
 end

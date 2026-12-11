@@ -5,6 +5,10 @@ module CedarPolicy
   # The binding writes the JSON it passes to Cedar with CODER: strict, so a value without a JSON
   # form raises instead of turning into a string.
   #
+  # As Rails' Object#as_json reads #to_hash, a container gives its values by #to_hash or #to_ary,
+  # and its #as_json is their Cedar JSON, read back with String keys. A value object, such as
+  # EntityUid, writes its own #as_json.
+  #
   # Ruby values with a Cedar extension counterpart take its form here, by refinement, so their
   # global #as_json, such as Rails', is left as it is.
   module JSONSerializable
@@ -46,12 +50,15 @@ module CedarPolicy
       next CONVERTERS[value.class].call(value) if CONVERTERS.key?(value.class)
 
       case value
+      when Context, Entity then value.to_hash
+      when Entities then value.to_ary
       when JSONSerializable, Date, IPAddr, BigDecimal then value.as_json
       else value
       end
     end
     private_constant :CODER
 
+    def as_json(*) = JSON.parse(CODER.dump(self))
     def to_json(*) = as_json.to_json(*)
   end
 end

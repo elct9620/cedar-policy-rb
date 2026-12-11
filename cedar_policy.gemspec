@@ -39,6 +39,9 @@ Gem::Specification.new do |spec| # rubocop:disable Metrics/BlockLength
   # JSON::Coder, with a depth counter per dump since 2.15.2
   spec.add_dependency "json", ">= 2.15.2"
 
+  # BigDecimal, a bundled gem since Ruby 3.4, becomes a Cedar decimal
+  spec.add_dependency "bigdecimal", ">= 3.1"
+
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html
 end

@@ -282,7 +282,19 @@ entities = CedarPolicy::Entities.new([
 ])
 ```
 
-Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/`false`, `Array`, `Hash`) or `EntityUid` as an entity reference. Any other value raises `JSON::GeneratorError`, so convert it first, for example a `Set` with `#to_a`.
+Attribute, tag, and context values are JSON values (`String`, `Integer`, `true`/`false`, `Array`, `Hash`), `EntityUid` as an entity reference, or a Ruby value of a Cedar extension type. Any other value raises `JSON::GeneratorError`, so convert it first, for example a `Set` with `#to_a`.
+
+| Ruby | Cedar |
+|---|---|
+| `Time`, and what answers `is_a?(Time)` as Rails' `ActiveSupport::TimeWithZone` does | `datetime`, in UTC to the millisecond; a finer fraction is dropped |
+| `DateTime` | `datetime`, as its `#to_time` |
+| `Date` | `datetime` at its midnight in UTC |
+| `IPAddr` | `ipaddr`, with its prefix |
+| `BigDecimal` | `decimal`; Cedar raises for more than four fraction digits |
+
+```ruby
+ctx = CedarPolicy::Context.new({ now: Time.now, ip: IPAddr.new("10.0.0.1"), amount: BigDecimal("9.99") })
+```
 
 With a `Schema`, Cedar reads the entities by their declared types: an attribute declared as an entity takes `{ type:, id: }`, and the actions of the schema join the entities, so `action in` matches an action group. The authorizer raises `CedarPolicy::EntitiesError` when the entities do not conform to the schema.
 

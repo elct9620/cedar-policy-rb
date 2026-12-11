@@ -306,6 +306,82 @@ RSpec.describe CedarPolicy::Request do
     end
   end
 
+  describe "with a Ruby value of a Cedar extension type" do
+    let(:policy) { "permit(principal, action, resource) when { context.value == #{literal} };" }
+    let(:ctx) { CedarPolicy::Context.new({ value: value }) }
+
+    let(:literal) { 'datetime("2026-01-02T03:04:05.123Z")' }
+    let(:at) { Time.utc(2026, 1, 2, 3, 4, Rational(5_123_456, 1_000_000)) }
+
+    context "when it is a Time, to the millisecond" do
+      let(:value) { at }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a Time in another zone" do
+      let(:value) { at.getlocal("+08:00") }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it answers is_a?(Time), as Rails' TimeWithZone does" do
+      # A stand-in for ActiveSupport::TimeWithZone, which wraps a Time, answers is_a?(Time)
+      # and writes itself as a string by #as_json.
+      let(:zoned_time) do
+        Class.new(SimpleDelegator) do
+          def is_a?(klass) = klass == Time || super
+          def as_json(*) = __getobj__.iso8601
+        end
+      end
+      let(:value) { zoned_time.new(at) }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a DateTime" do
+      let(:value) { DateTime.new(2026, 1, 2, 11, 4, Rational(5_123, 1_000), "+08:00") }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a Date" do
+      let(:value) { Date.new(2026, 1, 2) }
+      let(:literal) { 'datetime("2026-01-02")' }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is an IPAddr" do
+      let(:value) { IPAddr.new("10.1.2.0/24") }
+      let(:literal) { 'ip("10.1.2.0/24")' }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a BigDecimal" do
+      let(:value) { BigDecimal("1") }
+      let(:literal) { 'decimal("1.0")' }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context "when it is a BigDecimal finer than Cedar's four digits" do
+      let(:value) { BigDecimal("1.00001") }
+      let(:literal) { 'decimal("1.0")' }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ContextError, /too many digits/) }
+    end
+
+    context "when it is an entity attribute" do
+      let(:policy) { "permit(principal, action, resource) when { resource.at == #{literal} };" }
+      let(:ctx) { CedarPolicy::Context.new }
+      let(:entities) { CedarPolicy::Entities.new([CedarPolicy::Entity.new(resource, attrs: { at: at })]) }
+
+      it { is_expected.to be_truthy }
+    end
+  end
+
   describe "with schema" do
     let(:schema) do
       CedarPolicy::Schema.new(<<~SCHEMA)

@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "bigdecimal"
+require "date"
+require "ipaddr"
 require "json"
 
 require_relative "cedar_policy/version"

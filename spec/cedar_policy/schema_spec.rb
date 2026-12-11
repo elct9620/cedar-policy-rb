@@ -34,7 +34,11 @@ RSpec.describe CedarPolicy::Schema do
     context "when the schema is empty" do
       let(:text) { "" }
 
-      it { is_expected.to have_attributes(entity_types: [], actions: [], action_groups: []) }
+      it do
+        is_expected.to have_attributes(
+          entity_types: [], actions: [], action_groups: [], principals: [], resources: []
+        )
+      end
     end
 
     context "when the schema is invalid" do
@@ -105,5 +109,17 @@ RSpec.describe CedarPolicy::Schema do
     subject { CedarPolicy::Schema.new(text).action_groups }
 
     it { is_expected.to eq([CedarPolicy::EntityUid.new("Action", "AdminActions")]) }
+  end
+
+  describe "#principals" do
+    subject { CedarPolicy::Schema.new(text).principals }
+
+    it { is_expected.to eq(%w[User User]) }
+  end
+
+  describe "#resources" do
+    subject { CedarPolicy::Schema.new(text).resources }
+
+    it { is_expected.to eq(%w[Image Image]) }
   end
 end

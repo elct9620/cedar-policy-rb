@@ -16,9 +16,11 @@ RSpec.describe CedarPolicy::SchemaFragment do
     end
 
     context "when the fragment refers to an undeclared type" do
+      subject { CedarPolicy::Schema.from_fragments([fragment, CedarPolicy::SchemaFragment.new("entity User;")]) }
+
       let(:text) { "entity Image { owner: User };" }
 
-      it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
+      it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "User")) }
     end
 
     context "when the fragment is not a String" do

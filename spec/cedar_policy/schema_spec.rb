@@ -103,6 +103,12 @@ RSpec.describe CedarPolicy::Schema do
       )
     end
 
+    context "when a name shadows a builtin" do
+      let(:fragments) { [identity, CedarPolicy::SchemaFragment.new("entity decimal;")] }
+
+      it { is_expected.to have_attributes(warnings: []) }
+    end
+
     context "when the fragments come in another order" do
       let(:fragments) { [images, identity] }
 

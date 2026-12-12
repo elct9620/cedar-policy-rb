@@ -8,6 +8,17 @@ RSpec.describe CedarPolicy::SchemaFragment do
 
     it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
     it { is_expected.not_to eq(CedarPolicy::SchemaFragment.new(text)) }
+    it { is_expected.to have_attributes(warnings: []) }
+
+    context "when a name shadows a builtin" do
+      let(:text) { "entity decimal;" }
+
+      it "returns the warning" do
+        expect(fragment.warnings).to contain_exactly(
+          an_instance_of(CedarPolicy::SchemaWarning).and(have_attributes(message: /`decimal` shadows a builtin/))
+        )
+      end
+    end
 
     context "when the fragment is invalid" do
       let(:text) { "entity" }

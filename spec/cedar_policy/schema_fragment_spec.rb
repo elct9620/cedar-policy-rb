@@ -1,0 +1,35 @@
+# frozen_string_literal: true
+
+RSpec.describe CedarPolicy::SchemaFragment do
+  describe ".new" do
+    subject(:fragment) { CedarPolicy::SchemaFragment.new(text) }
+
+    let(:text) { "entity Role; entity User in [Role];" }
+
+    it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
+
+    context "when the fragment refers to a type it does not declare" do
+      let(:text) { "entity Image { owner: User };" }
+
+      it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
+    end
+
+    context "when the fragment is invalid" do
+      let(:text) { "entity" }
+
+      it { expect { fragment }.to raise_error(CedarPolicy::SchemaError, /error parsing schema/) }
+    end
+
+    context "when the fragment is not a String" do
+      let(:text) { 1 }
+
+      it { expect { fragment }.to raise_error(TypeError, /into String/) }
+    end
+
+    context "when a deeply nested fragment is parsed inside a Fiber" do
+      let(:text) { "entity User { a: #{"{ a: " * 200}Long#{" }" * 200} };" }
+
+      it { expect(Fiber.new { fragment }.resume).to be_a(CedarPolicy::SchemaFragment) }
+    end
+  end
+end

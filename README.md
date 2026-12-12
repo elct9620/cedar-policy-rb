@@ -241,6 +241,15 @@ CedarPolicy::Schema.new("entity decimal;").warnings.map(&:message)
 # => ["The name `decimal` shadows a builtin Cedar name. You'll have to refer to the builtin as `__cedar::decimal`."]
 ```
 
+Read a schema split across files one file at a time as a `CedarPolicy::SchemaFragment`, which may refer to the types another fragment declares:
+
+```ruby
+identity = CedarPolicy::SchemaFragment.new(File.read("schema/identity.cedarschema"))
+images = CedarPolicy::SchemaFragment.new(File.read("schema/images.cedarschema"))
+```
+
+A fragment raises `CedarPolicy::SchemaError` when its syntax is wrong.
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.

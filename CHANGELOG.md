@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.13.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.12.1...v0.13.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* #as_json of Context, Entity, Entities and EntityUid returns plain JSON values with String keys instead of the Ruby values given to them.
+
+### Features
+
+* add Duration for Cedar duration values ([c45e53c](https://github.com/elct9620/cedar-policy-rb/commit/c45e53c467a7fdc4d5aa8773e6bb6d4571e9e249))
+* give the Cedar JSON of a context or an entity by #as_json ([fed491d](https://github.com/elct9620/cedar-policy-rb/commit/fed491d40de435671b62fdef630fbace7678d50a))
+* list the actions for a principal and resource type in a Schema ([#180](https://github.com/elct9620/cedar-policy-rb/issues/180)) ([2f7b747](https://github.com/elct9620/cedar-policy-rb/commit/2f7b747d7a9fe937b22646bc40df04db371aa417))
+* list the ancestor types of an entity type in a Schema ([#181](https://github.com/elct9620/cedar-policy-rb/issues/181)) ([f7b4b6e](https://github.com/elct9620/cedar-policy-rb/commit/f7b4b6e1a82a9621825c5aba3bbe5713c381c723))
+* list the entity types and actions of a Schema ([#176](https://github.com/elct9620/cedar-policy-rb/issues/176)) ([8b72572](https://github.com/elct9620/cedar-policy-rb/commit/8b72572f1bf4a237f837a2c394c0f7fd5a506594))
+* list the principal and resource types of a Schema ([#178](https://github.com/elct9620/cedar-policy-rb/issues/178)) ([9125e74](https://github.com/elct9620/cedar-policy-rb/commit/9125e74ba7e72ee67b013d1d09bbac896ce27661))
+* list the principal and resource types of an action in a Schema ([#179](https://github.com/elct9620/cedar-policy-rb/issues/179)) ([87ed949](https://github.com/elct9620/cedar-policy-rb/commit/87ed9492e4744751cb816c9f95187f3aaa68ceb7))
+* pass Rails durations as Cedar duration values ([01c7442](https://github.com/elct9620/cedar-policy-rb/commit/01c744233bcfb8092a95513f98cb20f5fe2a9b87))
+* pass Ruby times, addresses and decimals as Cedar extension values ([94f5e21](https://github.com/elct9620/cedar-policy-rb/commit/94f5e2166c6bea2f281a244b0382e1ee808b78b9))
+
 ## [0.12.1](https://github.com/elct9620/cedar-policy-rb/compare/v0.12.0...v0.12.1) (2026-12-10)
 
 

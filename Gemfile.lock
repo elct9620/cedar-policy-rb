@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    cedar_policy (0.13.0)
+    cedar_policy (0.14.0)
       bigdecimal (>= 3.1)
       json (>= 2.15.2)
 

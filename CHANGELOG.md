@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.13.0...v0.14.0) (2026-12-12)
+
+
+### Features
+
+* list the actions of a Schema with the groups they are in ([#182](https://github.com/elct9620/cedar-policy-rb/issues/182)) ([3f8453d](https://github.com/elct9620/cedar-policy-rb/commit/3f8453dfccbc0b9443c2d4222e64253e72782837))
+
 ## [0.13.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.12.1...v0.13.0) (2026-12-11)
 
 

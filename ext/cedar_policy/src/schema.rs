@@ -1,14 +1,15 @@
-use cedar_policy::{EntityTypeName, Schema, SchemaWarning};
+use cedar_policy::{Entity, EntityTypeName, Schema, SchemaWarning};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
     value::Lazy,
-    Error, IntoValue, Module, Object, RArray, RClass, RHash, RModule, Ruby, Value,
+    Class, Error, IntoValue, KwArgs, Module, Object, RArray, RClass, RHash, RModule, Ruby, Value,
 };
 
 use crate::{
+    entities::ENTITIES,
     entity_uid::{to_euid_value, EntityUidWrapper},
-    error::{PARSE_ERROR, SCHEMA_ERROR},
+    error::{ENTITIES_ERROR, PARSE_ERROR, SCHEMA_ERROR},
     stack::with_parser_stack,
     utils::new_diagnostic,
     CEDAR_POLICY,
@@ -19,6 +20,9 @@ static SCHEMA_WARNING: Lazy<RClass> = Lazy::new(|ruby| {
         .const_get("SchemaWarning")
         .unwrap()
 });
+
+static ENTITY: Lazy<RClass> =
+    Lazy::new(|ruby| ruby.get_inner(&CEDAR_POLICY).const_get("Entity").unwrap());
 
 #[magnus::wrap(class = "CedarPolicy::Schema")]
 pub struct RSchema {
@@ -154,6 +158,15 @@ impl RSchema {
             .ancestors(&entity_type)
             .map(|types| ruby.ary_from_iter(types.map(|name| name.to_string()))))
     }
+
+    fn action_entities(ruby: &Ruby, rb_self: &Self) -> Result<Value, Error> {
+        let actions = rb_self
+            .schema
+            .action_entities()
+            .map_err(|e| Error::new(ruby.get_inner(&ENTITIES_ERROR), e.to_string()))?;
+        let actions = ruby.ary_from_iter(actions.into_iter().map(EntityWrapper));
+        ruby.get_inner(&ENTITIES).new_instance((actions,))
+    }
 }
 
 fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
@@ -164,6 +177,26 @@ fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
 impl<'a> From<&'a RSchema> for &'a Schema {
     fn from(schema: &'a RSchema) -> Self {
         &schema.schema
+    }
+}
+
+/// Only for the actions of a schema, which have no attributes or tags.
+struct EntityWrapper(Entity);
+
+impl IntoValue for EntityWrapper {
+    fn into_value_with(self, handle: &Ruby) -> Value {
+        let (uid, _, parents) = self.0.into_inner();
+        let kwargs = handle.hash_new();
+        kwargs
+            .aset(
+                handle.to_symbol("parents"),
+                handle.ary_from_iter(parents.iter().map(to_euid_value)),
+            )
+            .unwrap();
+        handle
+            .get_inner(&ENTITY)
+            .new_instance((to_euid_value(&uid), KwArgs(kwargs)))
+            .unwrap()
     }
 }
 
@@ -206,6 +239,7 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_method("actions_for", method!(RSchema::actions_for, -1))?;
     class.define_method("ancestors", method!(RSchema::ancestors, 1))?;
     class.define_method("ancestors_of", method!(RSchema::ancestors, 1))?;
+    class.define_method("action_entities", method!(RSchema::action_entities, 0))?;
 
     Ok(())
 }

@@ -1,6 +1,18 @@
 # frozen_string_literal: true
 
 RSpec.describe CedarPolicy::SchemaFragment do
+  let(:text) do
+    <<~SCHEMA
+      entity Role;
+      @doc("A person who signs in")
+      entity User in [Role];
+      entity Image { owner: User };
+      @doc("See an image")
+      action view appliesTo { principal: [User], resource: [Image] };
+      action delete appliesTo { principal: [User], resource: [Image] };
+    SCHEMA
+  end
+
   describe ".new" do
     subject(:fragment) { CedarPolicy::SchemaFragment.new(text) }
 
@@ -76,6 +88,134 @@ RSpec.describe CedarPolicy::SchemaFragment do
       end
 
       it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "User")) }
+    end
+  end
+
+  describe "#entity_type_annotations" do
+    subject { CedarPolicy::SchemaFragment.new(text).entity_type_annotations(entity_type) }
+
+    let(:entity_type) { "User" }
+
+    it { is_expected.to eq("doc" => "A person who signs in") }
+
+    context "when the type has no annotations" do
+      let(:entity_type) { "Role" }
+
+      it { is_expected.to eq({}) }
+    end
+
+    context "when an annotation has no value" do
+      let(:text) { "@deprecated entity User;" }
+
+      it { is_expected.to eq("deprecated" => "") }
+    end
+
+    context "when the fragment does not declare the type" do
+      let(:entity_type) { "Admin" }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the fragment is in a namespace" do
+      let(:text) { 'namespace App { @doc("A person who signs in") entity User; }' }
+      let(:entity_type) { "App::User" }
+
+      it { is_expected.to eq("doc" => "A person who signs in") }
+    end
+
+    context "when the type does not parse" do
+      let(:entity_type) { "User::" }
+
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+    end
+
+    context "when the type is not a String" do
+      let(:entity_type) { nil }
+
+      it { expect { subject }.to raise_error(TypeError, /into String/) }
+    end
+  end
+
+  describe "#action_annotations" do
+    subject { CedarPolicy::SchemaFragment.new(text).action_annotations(action) }
+
+    let(:action) { CedarPolicy::EntityUid.new("Action", "view") }
+
+    it { is_expected.to eq("doc" => "See an image") }
+
+    context "when the action is a Hash" do
+      let(:action) { { type: "Action", id: "view" } }
+
+      it { is_expected.to eq("doc" => "See an image") }
+    end
+
+    context "when the action has no annotations" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "delete") }
+
+      it { is_expected.to eq({}) }
+    end
+
+    context "when the fragment does not declare the action" do
+      let(:action) { CedarPolicy::EntityUid.new("Action", "share") }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the fragment is in a namespace" do
+      let(:text) { 'namespace App { @doc("See an image") action view; }' }
+      let(:action) { CedarPolicy::EntityUid.new("App::Action", "view") }
+
+      it { is_expected.to eq("doc" => "See an image") }
+    end
+
+    context "when the type is not an action type" do
+      let(:action) { CedarPolicy::EntityUid.new("User", "view") }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when the action is nil" do
+      let(:action) { nil }
+
+      it { expect { subject }.to raise_error(ArgumentError, "no implicit conversion of NilClass into EntityUid") }
+    end
+  end
+
+  describe "#annotations_for" do
+    subject { CedarPolicy::SchemaFragment.new(text).annotations_for(**keywords) }
+
+    let(:keywords) { { entity_type: "User" } }
+
+    it { is_expected.to eq("doc" => "A person who signs in") }
+
+    context "when an action is given" do
+      let(:keywords) { { action: CedarPolicy::EntityUid.new("Action", "view") } }
+
+      it { is_expected.to eq("doc" => "See an image") }
+    end
+
+    context "when the fragment does not declare the type" do
+      let(:keywords) { { entity_type: "Admin" } }
+
+      it { is_expected.to be_nil }
+    end
+
+    context "when both a type and an action are given" do
+      let(:keywords) { { entity_type: "User", action: CedarPolicy::EntityUid.new("Action", "view") } }
+
+      it { expect { subject }.to raise_error(ArgumentError, "pass either entity_type: or action:") }
+    end
+
+    context "when neither is given" do
+      let(:keywords) { {} }
+
+      it { expect { subject }.to raise_error(ArgumentError, "pass either entity_type: or action:") }
+    end
+
+    context "when the type is not given by the keyword" do
+      subject { CedarPolicy::SchemaFragment.new(text).annotations_for("User") }
+
+      it { expect { subject }.to raise_error(ArgumentError, /wrong number of arguments/) }
     end
   end
 end

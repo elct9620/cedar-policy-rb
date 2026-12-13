@@ -1,7 +1,18 @@
-use cedar_policy::{SchemaFragment, SchemaWarning};
-use magnus::{function, method, Error, Module, Object, RArray, RModule, Ruby};
+use std::collections::BTreeMap;
 
-use crate::{error::SCHEMA_ERROR, schema::SchemaWarningWrapper, stack::with_parser_stack};
+use cedar_policy::{EntityNamespace, EntityTypeName, EntityUid, SchemaFragment, SchemaWarning};
+use magnus::{
+    function, method,
+    scan_args::{get_kwargs, scan_args},
+    Error, Module, Object, RArray, RHash, RModule, Ruby, Value,
+};
+
+use crate::{
+    entity_uid::EntityUidWrapper,
+    error::{PARSE_ERROR, SCHEMA_ERROR},
+    schema::{to_entity_type, SchemaWarningWrapper},
+    stack::with_parser_stack,
+};
 
 #[magnus::wrap(class = "CedarPolicy::SchemaFragment")]
 pub struct RSchemaFragment {
@@ -35,6 +46,75 @@ impl RSchemaFragment {
     fn warnings(ruby: &Ruby, rb_self: &Self) -> RArray {
         ruby.ary_from_iter(rb_self.warnings.iter().map(SchemaWarningWrapper))
     }
+
+    fn entity_type_annotations(
+        ruby: &Ruby,
+        rb_self: &Self,
+        entity_type: String,
+    ) -> Result<Option<BTreeMap<String, String>>, Error> {
+        let entity_type = to_entity_type(ruby, &entity_type)?;
+        let namespace = to_namespace(ruby, &entity_type)?;
+        Ok(rb_self
+            .fragment
+            .entity_type_annotations(namespace, entity_type.basename())
+            .map(|annotations| {
+                annotations
+                    .map(|(key, value)| (key.to_string(), value.to_string()))
+                    .collect()
+            }))
+    }
+
+    fn action_annotations(
+        ruby: &Ruby,
+        rb_self: &Self,
+        action: EntityUidWrapper,
+    ) -> Result<Option<BTreeMap<String, String>>, Error> {
+        let action = EntityUid::from(action);
+        if action.type_name().basename() != "Action" {
+            return Ok(None);
+        }
+        let namespace = to_namespace(ruby, action.type_name())?;
+        Ok(rb_self
+            .fragment
+            .action_annotations(namespace, action.id())
+            .map(|annotations| {
+                annotations
+                    .map(|(key, value)| (key.to_string(), value.to_string()))
+                    .collect()
+            }))
+    }
+
+    fn annotations_for(
+        ruby: &Ruby,
+        rb_self: &Self,
+        args: &[Value],
+    ) -> Result<Option<BTreeMap<String, String>>, Error> {
+        let args = scan_args::<(), (), (), (), RHash, ()>(args)?;
+        let kwargs = get_kwargs::<_, (), (Option<String>, Option<EntityUidWrapper>), ()>(
+            args.keywords,
+            &[],
+            &["entity_type", "action"],
+        )?;
+        match kwargs.optional {
+            (Some(entity_type), None) => Self::entity_type_annotations(ruby, rb_self, entity_type),
+            (None, Some(action)) => Self::action_annotations(ruby, rb_self, action),
+            (Some(_), Some(_)) | (None, None) => Err(Error::new(
+                ruby.exception_arg_error(),
+                "pass either entity_type: or action:",
+            )),
+        }
+    }
+}
+
+fn to_namespace(ruby: &Ruby, type_name: &EntityTypeName) -> Result<Option<EntityNamespace>, Error> {
+    let namespace = type_name.namespace();
+    if namespace.is_empty() {
+        return Ok(None);
+    }
+    namespace
+        .parse::<EntityNamespace>()
+        .map(Some)
+        .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
 }
 
 impl From<&RSchemaFragment> for SchemaFragment {
@@ -48,6 +128,18 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     class.define_singleton_method("new", function!(RSchemaFragment::new, 1))?;
     class.define_singleton_method("from_json", function!(RSchemaFragment::from_json, 1))?;
     class.define_method("warnings", method!(RSchemaFragment::warnings, 0))?;
+    class.define_method(
+        "entity_type_annotations",
+        method!(RSchemaFragment::entity_type_annotations, 1),
+    )?;
+    class.define_method(
+        "action_annotations",
+        method!(RSchemaFragment::action_annotations, 1),
+    )?;
+    class.define_method(
+        "annotations_for",
+        method!(RSchemaFragment::annotations_for, -1),
+    )?;
 
     Ok(())
 }

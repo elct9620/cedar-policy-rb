@@ -9,16 +9,16 @@ RSpec.describe CedarPolicy::SchemaFragment do
     it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
     it { is_expected.not_to eq(CedarPolicy::SchemaFragment.new(text)) }
 
-    context "when the fragment refers to a type it does not declare" do
-      let(:text) { "entity Image { owner: User };" }
-
-      it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
-    end
-
     context "when the fragment is invalid" do
       let(:text) { "entity" }
 
       it { expect { fragment }.to raise_error(CedarPolicy::SchemaError, /error parsing schema/) }
+    end
+
+    context "when the fragment refers to an undeclared type" do
+      let(:text) { "entity Image { owner: User };" }
+
+      it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
     end
 
     context "when the fragment is not a String" do

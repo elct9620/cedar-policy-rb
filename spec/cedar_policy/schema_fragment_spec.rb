@@ -7,6 +7,7 @@ RSpec.describe CedarPolicy::SchemaFragment do
     let(:text) { "entity Role; entity User in [Role];" }
 
     it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
+    it { is_expected.not_to eq(CedarPolicy::SchemaFragment.new(text)) }
 
     context "when the fragment refers to a type it does not declare" do
       let(:text) { "entity Image { owner: User };" }

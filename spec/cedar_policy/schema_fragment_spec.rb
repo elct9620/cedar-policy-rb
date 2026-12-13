@@ -46,4 +46,36 @@ RSpec.describe CedarPolicy::SchemaFragment do
       it { expect(Fiber.new { fragment }.resume).to be_a(CedarPolicy::SchemaFragment) }
     end
   end
+
+  describe ".from_json" do
+    subject(:fragment) { CedarPolicy::SchemaFragment.from_json(json) }
+
+    let(:json) { JSON.generate({ "" => { entityTypes: { User: {} }, actions: {} } }) }
+
+    it { is_expected.to be_a(CedarPolicy::SchemaFragment) }
+    it { is_expected.to have_attributes(warnings: []) }
+
+    context "when the JSON is invalid" do
+      let(:json) { "{" }
+
+      it { expect { fragment }.to raise_error(CedarPolicy::SchemaError) }
+    end
+
+    context "when the fragment refers to an undeclared type" do
+      subject { CedarPolicy::Schema.from_fragments([fragment, CedarPolicy::SchemaFragment.new("entity User;")]) }
+
+      let(:json) do
+        JSON.generate(
+          "" => {
+            entityTypes: {
+              Image: { shape: { type: "Record", attributes: { owner: { type: "Entity", name: "User" } } } }
+            },
+            actions: {}
+          }
+        )
+      end
+
+      it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "User")) }
+    end
+  end
 end

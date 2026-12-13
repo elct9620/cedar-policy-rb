@@ -115,6 +115,21 @@ RSpec.describe CedarPolicy::Schema do
       it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "Role", "User")) }
     end
 
+    context "when a fragment is in the JSON schema format" do
+      let(:images) do
+        CedarPolicy::SchemaFragment.from_json(
+          JSON.generate(
+            "" => {
+              entityTypes: { Image: {} },
+              actions: { view: { appliesTo: { principalTypes: ["User"], resourceTypes: ["Image"] } } }
+            }
+          )
+        )
+      end
+
+      it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "Role", "User")) }
+    end
+
     context "when the fragments refer to an undeclared type" do
       let(:fragments) { [images] }
 

@@ -419,7 +419,7 @@ Templates are checked with their slots open, and each linked policy with the ent
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs, entity types and durations, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs, entity types and durations, `PolicySetError`, `SchemaError` for schemas and their fragments, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
 A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
 

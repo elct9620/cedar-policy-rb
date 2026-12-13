@@ -241,6 +241,17 @@ CedarPolicy::Schema.new("entity decimal;").warnings.map(&:message)
 # => ["The name `decimal` shadows a builtin Cedar name. You'll have to refer to the builtin as `__cedar::decimal`."]
 ```
 
+Read a schema split across files one file at a time, from the Cedar schema format or the JSON schema format, as a `CedarPolicy::SchemaFragment`, which may refer to the types another fragment declares, and build one schema from them:
+
+```ruby
+identity = CedarPolicy::SchemaFragment.new(File.read("schema/identity.cedarschema"))
+images = CedarPolicy::SchemaFragment.from_json(File.read("schema/images.cedarschema.json"))
+schema = CedarPolicy::Schema.from_fragments([identity, images])
+schema.entity_types # => ["Image", "Role", "User"]
+```
+
+A fragment raises `CedarPolicy::SchemaError` when its syntax is wrong, and the schema built from them when they refer to an undeclared type or declare one twice. Each fragment holds the warnings of its file in `#warnings`; the schema built from them has none.
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.
@@ -410,9 +421,9 @@ Templates are checked with their slots open, and each linked policy with the ent
 
 ### Errors
 
-Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs, entity types and durations, `PolicySetError`, `SchemaError`, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
+Every error Cedar raises inherits `CedarPolicy::Error` and names the object that cannot be built or changed: `ParseError` for policies, templates, entity IDs, entity types and durations, `PolicySetError`, `SchemaError` for schemas and their fragments, `EntitiesError`, `ContextError`, and `RequestValidationError`. An input that cannot convert raises Ruby's `ArgumentError` or `TypeError` instead, and a value without a JSON form raises `JSON::GeneratorError`.
 
-A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings`.
+A problem that does not stop the call is returned as a plain object, not raised: an `AuthorizationError` in `Diagnostics#errors`, a `ValidationError` or `ValidationWarning` in `ValidationResult#errors` or `#warnings`, and a `SchemaWarning` in `Schema#warnings` or `SchemaFragment#warnings`.
 
 ## Roadmap
 

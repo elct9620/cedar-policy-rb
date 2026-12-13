@@ -1,15 +1,17 @@
-use cedar_policy::{Entity, EntityTypeName, Schema, SchemaWarning};
+use cedar_policy::{Entity, EntityTypeName, Schema, SchemaFragment, SchemaWarning};
 use magnus::{
     function, method,
     scan_args::{get_kwargs, scan_args},
     value::Lazy,
-    Class, Error, IntoValue, KwArgs, Module, Object, RArray, RClass, RHash, RModule, Ruby, Value,
+    Class, Error, IntoValue, KwArgs, Module, Object, RArray, RClass, RHash, RModule, Ruby,
+    TryConvert, Value,
 };
 
 use crate::{
     entities::ENTITIES,
     entity_uid::{to_euid_value, EntityUidWrapper},
     error::{ENTITIES_ERROR, PARSE_ERROR, SCHEMA_ERROR},
+    schema_fragment::RSchemaFragment,
     stack::with_parser_stack,
     utils::new_diagnostic,
     CEDAR_POLICY,
@@ -51,6 +53,23 @@ impl RSchema {
                 warnings: Vec::new(),
             })
             .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
+    }
+
+    fn from_schema_fragments(ruby: &Ruby, fragments: RArray) -> Result<Self, Error> {
+        let fragments = fragments
+            .into_iter()
+            .map(TryConvert::try_convert)
+            .collect::<Result<Vec<&RSchemaFragment>, _>>()?;
+
+        with_parser_stack(|| {
+            Schema::from_schema_fragments(fragments.into_iter().map(SchemaFragment::from))
+                .map_err(|e| e.to_string())
+        })
+        .map(|schema| Self {
+            schema,
+            warnings: Vec::new(),
+        })
+        .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
     fn warnings(ruby: &Ruby, rb_self: &Self) -> RArray {
@@ -200,7 +219,7 @@ impl IntoValue for EntityWrapper {
     }
 }
 
-struct SchemaWarningWrapper<'a>(&'a SchemaWarning);
+pub struct SchemaWarningWrapper<'a>(pub &'a SchemaWarning);
 
 impl IntoValue for SchemaWarningWrapper<'_> {
     fn into_value_with(self, handle: &Ruby) -> Value {
@@ -216,6 +235,14 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     let class = module.define_class("Schema", ruby.class_object())?;
     class.define_singleton_method("new", function!(RSchema::new, 1))?;
     class.define_singleton_method("from_json", function!(RSchema::from_json, 1))?;
+    class.define_singleton_method(
+        "from_schema_fragments",
+        function!(RSchema::from_schema_fragments, 1),
+    )?;
+    class.define_singleton_method(
+        "from_fragments",
+        function!(RSchema::from_schema_fragments, 1),
+    )?;
     class.define_method("warnings", method!(RSchema::warnings, 0))?;
     class.define_method("entity_types", method!(RSchema::entity_types, 0))?;
     class.define_method("actions", method!(RSchema::actions, 0))?;

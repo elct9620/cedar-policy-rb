@@ -10,6 +10,14 @@ RSpec.describe CedarPolicy::Schema do
       action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
     SCHEMA
   end
+  let(:identity) { CedarPolicy::SchemaFragment.new("entity Role; entity User in [Role];") }
+  let(:images) do
+    CedarPolicy::SchemaFragment.new(<<~SCHEMA)
+      entity Image { owner: User };
+      action AdminActions;
+      action view, delete in [AdminActions] appliesTo { principal: [User], resource: [Image] };
+    SCHEMA
+  end
 
   it("returns warnings as plain objects") { expect(CedarPolicy::SchemaWarning).not_to be < Exception }
 
@@ -79,6 +87,91 @@ RSpec.describe CedarPolicy::Schema do
       let(:json) { "{" }
 
       it { expect { schema }.to raise_error(CedarPolicy::SchemaError) }
+    end
+  end
+
+  describe ".from_schema_fragments" do
+    subject(:schema) { CedarPolicy::Schema.from_schema_fragments(fragments) }
+
+    let(:fragments) { [identity, images] }
+
+    it do
+      is_expected.to have_attributes(
+        entity_types: match_array(CedarPolicy::Schema.new(text).entity_types),
+        actions: match_array(CedarPolicy::Schema.new(text).actions),
+        warnings: []
+      )
+    end
+
+    context "when a name shadows a builtin" do
+      let(:fragments) { [identity, CedarPolicy::SchemaFragment.new("entity decimal;")] }
+
+      it { is_expected.to have_attributes(warnings: []) }
+    end
+
+    context "when the fragments come in another order" do
+      let(:fragments) { [images, identity] }
+
+      it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "Role", "User")) }
+    end
+
+    context "when a fragment is in the JSON schema format" do
+      let(:images) do
+        CedarPolicy::SchemaFragment.from_json(
+          JSON.generate(
+            "" => {
+              entityTypes: { Image: {} },
+              actions: { view: { appliesTo: { principalTypes: ["User"], resourceTypes: ["Image"] } } }
+            }
+          )
+        )
+      end
+
+      it { is_expected.to have_attributes(entity_types: contain_exactly("Image", "Role", "User")) }
+    end
+
+    context "when the fragments refer to an undeclared type" do
+      let(:fragments) { [images] }
+
+      it { expect { schema }.to raise_error(CedarPolicy::SchemaError, /failed to resolve types: User/) }
+    end
+
+    context "when two fragments declare the same type" do
+      let(:fragments) { [identity, identity] }
+
+      it { expect { schema }.to raise_error(CedarPolicy::SchemaError, /duplicate entity type/) }
+    end
+
+    context "when a fragment is not a SchemaFragment" do
+      let(:fragments) { ["entity User;"] }
+
+      it { expect { schema }.to raise_error(TypeError, /into CedarPolicy::SchemaFragment/) }
+    end
+
+    context "when a deeply nested schema is built inside a Fiber" do
+      let(:fragments) { [CedarPolicy::SchemaFragment.new("entity User { a: #{"{ a: " * 500}Long#{" }" * 500} };")] }
+
+      it { expect(Fiber.new { schema }.resume).to be_a(CedarPolicy::Schema) }
+    end
+  end
+
+  describe ".from_fragments" do
+    subject(:schema) { CedarPolicy::Schema.from_fragments(fragments) }
+
+    let(:fragments) { [identity, images] }
+
+    it do
+      is_expected.to have_attributes(
+        entity_types: match_array(CedarPolicy::Schema.new(text).entity_types),
+        actions: match_array(CedarPolicy::Schema.new(text).actions),
+        warnings: []
+      )
+    end
+
+    context "when the fragments refer to an undeclared type" do
+      let(:fragments) { [images] }
+
+      it { expect { schema }.to raise_error(CedarPolicy::SchemaError, /failed to resolve types: User/) }
     end
   end
 

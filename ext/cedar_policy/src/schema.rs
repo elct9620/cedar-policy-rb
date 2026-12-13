@@ -55,6 +55,7 @@ impl RSchema {
             .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
+    // Each fragment keeps the warnings of its own text; Cedar reports none when joining them.
     fn from_schema_fragments(ruby: &Ruby, fragments: RArray) -> Result<Self, Error> {
         let fragments = fragments
             .into_iter()

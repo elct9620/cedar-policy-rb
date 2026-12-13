@@ -241,7 +241,7 @@ CedarPolicy::Schema.new("entity decimal;").warnings.map(&:message)
 # => ["The name `decimal` shadows a builtin Cedar name. You'll have to refer to the builtin as `__cedar::decimal`."]
 ```
 
-Read a schema split across files one file at a time, from the Cedar schema format or the JSON schema format, as a `CedarPolicy::SchemaFragment`, which may refer to the types another fragment declares, and build one schema from them:
+A schema split across files is read one file at a time as a `CedarPolicy::SchemaFragment`, in either format. A fragment may refer to types that another fragment declares, and `Schema.from_fragments` builds one schema from them:
 
 ```ruby
 identity = CedarPolicy::SchemaFragment.new(File.read("schema/identity.cedarschema"))

@@ -266,6 +266,8 @@ fragment.annotations_for(entity_type: "User") # => {"doc" => "A person who signs
 fragment.annotations_for(action: CedarPolicy::EntityUid.new("Action", "view")) # => {"doc" => "See an image"}, or nil
 ```
 
+The annotations stay with the fragment; the schema built from fragments has none.
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.

@@ -189,7 +189,7 @@ impl RSchema {
     }
 }
 
-fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
+pub fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
     name.parse::<EntityTypeName>()
         .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
 }

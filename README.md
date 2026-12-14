@@ -252,6 +252,20 @@ schema.entity_types # => ["Image", "Role", "User"]
 
 A fragment raises `CedarPolicy::SchemaError` when its syntax is wrong, and the schema built from them when they refer to an undeclared type or declare one twice. Each fragment holds the warnings of its file in `#warnings`; the schema built from them has none.
 
+Read the annotations, such as `@doc`, that a fragment declares on an entity type or an action:
+
+```ruby
+fragment = CedarPolicy::SchemaFragment.new(<<~SCHEMA)
+  @doc("A person who signs in")
+  entity User;
+  entity Image;
+  @doc("See an image")
+  action view appliesTo { principal: [User], resource: [Image] };
+SCHEMA
+fragment.annotations_for(entity_type: "User") # => {"doc" => "A person who signs in"}, or nil
+fragment.annotations_for(action: CedarPolicy::EntityUid.new("Action", "view")) # => {"doc" => "See an image"}, or nil
+```
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.

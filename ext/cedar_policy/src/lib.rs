@@ -1,5 +1,6 @@
 use magnus::{value::Lazy, Error, RModule, Ruby};
 
+mod annotations;
 mod authorizer;
 mod constraint;
 mod context;

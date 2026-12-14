@@ -8,6 +8,7 @@ use magnus::{
 };
 
 use crate::{
+    annotations::to_annotation_map,
     entity_uid::EntityUidWrapper,
     error::{PARSE_ERROR, SCHEMA_ERROR},
     schema::{to_entity_type, SchemaWarningWrapper},
@@ -57,11 +58,7 @@ impl RSchemaFragment {
         Ok(rb_self
             .fragment
             .entity_type_annotations(namespace, entity_type.basename())
-            .map(|annotations| {
-                annotations
-                    .map(|(key, value)| (key.to_string(), value.to_string()))
-                    .collect()
-            }))
+            .map(to_annotation_map))
     }
 
     fn action_annotations(
@@ -77,11 +74,7 @@ impl RSchemaFragment {
         Ok(rb_self
             .fragment
             .action_annotations(namespace, action.id())
-            .map(|annotations| {
-                annotations
-                    .map(|(key, value)| (key.to_string(), value.to_string()))
-                    .collect()
-            }))
+            .map(to_annotation_map))
     }
 
     fn annotations_for(

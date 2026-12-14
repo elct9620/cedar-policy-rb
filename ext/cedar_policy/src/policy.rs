@@ -8,6 +8,7 @@ use magnus::{
 };
 
 use crate::{
+    annotations::to_annotation_map,
     constraint::{action_value, Scope},
     entity_uid::to_euid_value,
     error::PARSE_ERROR,
@@ -87,10 +88,7 @@ impl RPolicy {
     }
 
     fn annotations(&self) -> BTreeMap<String, String> {
-        self.0
-            .annotations()
-            .map(|(key, value)| (key.to_string(), value.to_string()))
-            .collect()
+        to_annotation_map(self.0.annotations())
     }
 
     fn with_id(&self, id: String) -> Self {

@@ -194,6 +194,37 @@ RSpec.describe CedarPolicy::SchemaFragment do
       it { is_expected.to eq("doc" => "See an image") }
     end
 
+    context "when the fragment is read from JSON" do
+      subject { CedarPolicy::SchemaFragment.from_json(json).annotations_for(**keywords) }
+
+      let(:json) do
+        JSON.generate(
+          "" => {
+            entityTypes: { User: { annotations: { doc: "A person who signs in" } } },
+            actions: { view: { annotations: { doc: "See an image" } } }
+          }
+        )
+      end
+
+      it { is_expected.to eq("doc" => "A person who signs in") }
+
+      context "when an action is given" do
+        let(:keywords) { { action: CedarPolicy::EntityUid.new("Action", "view") } }
+
+        it { is_expected.to eq("doc" => "See an image") }
+      end
+    end
+
+    context "when the fragment is joined into a schema" do
+      subject do
+        fragment = CedarPolicy::SchemaFragment.new(text)
+        CedarPolicy::Schema.from_fragments([fragment])
+        fragment.annotations_for(**keywords)
+      end
+
+      it { is_expected.to eq("doc" => "A person who signs in") }
+    end
+
     context "when the fragment does not declare the type" do
       let(:keywords) { { entity_type: "Admin" } }
 

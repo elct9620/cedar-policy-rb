@@ -37,3 +37,14 @@ pub static POLICY_SET_ERROR: Lazy<ExceptionClass> = Lazy::new(|ruby| {
         .const_get("PolicySetError")
         .unwrap()
 });
+
+pub fn message(e: impl std::error::Error) -> String {
+    let mut message = e.to_string();
+    let mut source = e.source();
+    while let Some(cause) = source {
+        message.push_str(": ");
+        message.push_str(&cause.to_string());
+        source = cause.source();
+    }
+    message
+}

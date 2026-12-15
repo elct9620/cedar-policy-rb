@@ -14,7 +14,7 @@ use magnus::{
 
 use crate::{
     entity_uid::EntityUidWrapper,
-    error::{PARSE_ERROR, POLICY_SET_ERROR},
+    error::{self, PARSE_ERROR, POLICY_SET_ERROR},
     json,
     policy::RPolicy,
     stack::{self, with_parser_stack},
@@ -32,8 +32,7 @@ impl RPolicySet {
 
         match policy {
             Some(policy) => with_parser_stack(|| {
-                PolicySet::from_str_with_depth_limit(&policy, depth_limit)
-                    .map_err(|e| e.to_string())
+                PolicySet::from_str_with_depth_limit(&policy, depth_limit).map_err(error::message)
             })
             .map(|set| Self(RefCell::new(set)))
             .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message)),
@@ -47,7 +46,7 @@ impl RPolicySet {
         let depth_limit = Self::depth_limit_keyword(ruby, args.keywords)?;
 
         with_parser_stack(|| {
-            PolicySet::from_json_str_with_depth_limit(json, depth_limit).map_err(|e| e.to_string())
+            PolicySet::from_json_str_with_depth_limit(json, depth_limit).map_err(error::message)
         })
         .map(|set| Self(RefCell::new(set)))
         .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
@@ -64,7 +63,7 @@ impl RPolicySet {
             set.clone()
                 .to_json()
                 .map(|json| json.to_string())
-                .map_err(|e| e.to_string())
+                .map_err(error::message)
         })
         .map_err(|message| Error::new(ruby.get_inner(&POLICY_SET_ERROR), message))?;
         json::load(ruby, &json)
@@ -117,7 +116,7 @@ impl RPolicySet {
             .0
             .borrow_mut()
             .add(policy.into())
-            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))?;
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), error::message(e)))?;
         Ok(rb_self)
     }
 
@@ -128,7 +127,7 @@ impl RPolicySet {
             .borrow_mut()
             .remove_static(PolicyId::new(id))
             .map(RPolicy::from)
-            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), error::message(e)))
     }
 
     fn policy(&self, id: String) -> Option<RPolicy> {
@@ -148,7 +147,7 @@ impl RPolicySet {
             .0
             .borrow_mut()
             .add_template(template.into())
-            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))?;
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), error::message(e)))?;
         Ok(rb_self)
     }
 
@@ -182,7 +181,7 @@ impl RPolicySet {
             .0
             .borrow_mut()
             .link(PolicyId::new(template_id), PolicyId::new(new_id), slots)
-            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))?;
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), error::message(e)))?;
         Ok(rb_self)
     }
 
@@ -193,7 +192,7 @@ impl RPolicySet {
             .borrow_mut()
             .unlink(PolicyId::new(id))
             .map(RPolicy::from)
-            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), error::message(e)))
     }
 
     fn remove_template(ruby: &Ruby, rb_self: Obj<Self>, id: String) -> Result<RTemplate, Error> {
@@ -203,7 +202,7 @@ impl RPolicySet {
             .borrow_mut()
             .remove_template(PolicyId::new(id))
             .map(RTemplate::from)
-            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), e.to_string()))
+            .map_err(|e| Error::new(ruby.get_inner(&POLICY_SET_ERROR), error::message(e)))
     }
 
     fn templates(ruby: &Ruby, rb_self: &Self) -> RArray {

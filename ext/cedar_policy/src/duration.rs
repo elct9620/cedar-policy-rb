@@ -6,7 +6,10 @@ use cedar_policy::{
 };
 use magnus::{method, Error, Module, RClass, RModule, Ruby, Value};
 
-use crate::{error::PARSE_ERROR, stack::with_cedar_stack};
+use crate::{
+    error::{self, PARSE_ERROR},
+    stack::with_cedar_stack,
+};
 
 /// The length Cedar reads in the text of a duration, such as "1h30m", in milliseconds. Cedar's
 /// parser is private, so the text is read as Cedar reads a context value, and measured by
@@ -16,19 +19,19 @@ fn milliseconds(text: String) -> Result<i64, String> {
         "duration".to_string(),
         RestrictedExpression::new_duration(text),
     )])
-    .map_err(|e| e.to_string())?;
+    .map_err(error::message)?;
     let uid = EntityUid::from_type_name_and_id(
-        EntityTypeName::from_str("Duration").map_err(|e| e.to_string())?,
+        EntityTypeName::from_str("Duration").map_err(error::message)?,
         EntityId::new(""),
     );
     let request =
-        Request::new(uid.clone(), uid.clone(), uid, context, None).map_err(|e| e.to_string())?;
+        Request::new(uid.clone(), uid.clone(), uid, context, None).map_err(error::message)?;
     let expression =
-        Expression::from_str("context.duration.toMilliseconds()").map_err(|e| e.to_string())?;
+        Expression::from_str("context.duration.toMilliseconds()").map_err(error::message)?;
     match eval_expression(&request, &Entities::empty(), &expression) {
         Ok(EvalResult::Long(milliseconds)) => Ok(milliseconds),
         Ok(other) => Err(format!("a duration measured as {other}")),
-        Err(e) => Err(e.to_string()),
+        Err(e) => Err(error::message(e)),
     }
 }
 

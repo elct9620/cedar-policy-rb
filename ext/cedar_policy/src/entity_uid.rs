@@ -1,4 +1,7 @@
-use crate::{error::PARSE_ERROR, json, CEDAR_POLICY};
+use crate::{
+    error::{self, PARSE_ERROR},
+    json, CEDAR_POLICY,
+};
 use cedar_policy::EntityUid;
 use magnus::{
     value::{Lazy, ReprValue},
@@ -27,8 +30,8 @@ impl TryConvert for EntityUidWrapper {
                 let value: Value = value.funcall_public("to_hash", ())?;
                 let json = json::dump(&ruby, value)?;
                 serde_json::from_str(&json)
-                    .map_err(|e| e.to_string())
-                    .and_then(|value| EntityUid::from_json(value).map_err(|e| e.to_string()))
+                    .map_err(error::message)
+                    .and_then(|value| EntityUid::from_json(value).map_err(error::message))
                     .map(Self)
                     .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
             }

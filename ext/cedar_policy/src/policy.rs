@@ -11,7 +11,7 @@ use crate::{
     annotations::to_annotation_map,
     constraint::{action_value, Scope},
     entity_uid::to_euid_value,
-    error::PARSE_ERROR,
+    error::{self, PARSE_ERROR},
     json,
     stack::{self, with_parser_stack},
     CEDAR_POLICY,
@@ -27,7 +27,7 @@ impl RPolicy {
         let (id, depth_limit) = Self::keywords(ruby, args.keywords)?;
 
         with_parser_stack(|| {
-            Policy::parse_with_depth_limit(id, source, depth_limit).map_err(|e| e.to_string())
+            Policy::parse_with_depth_limit(id, source, depth_limit).map_err(error::message)
         })
         .map(Self)
         .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))
@@ -40,10 +40,10 @@ impl RPolicy {
 
         with_parser_stack(|| {
             serde_json::from_str(&json)
-                .map_err(|e| e.to_string())
+                .map_err(error::message)
                 .and_then(|json| {
                     Policy::from_json_with_depth_limit(id, json, depth_limit)
-                        .map_err(|e| e.to_string())
+                        .map_err(error::message)
                 })
         })
         .map(Self)
@@ -69,7 +69,7 @@ impl RPolicy {
                 .0
                 .to_json()
                 .map(|json| json.to_string())
-                .map_err(|e| e.to_string())
+                .map_err(error::message)
         })
         .map_err(|message| Error::new(ruby.get_inner(&PARSE_ERROR), message))?;
         json::load(ruby, &json)

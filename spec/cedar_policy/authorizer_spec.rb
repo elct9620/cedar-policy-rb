@@ -471,7 +471,13 @@ RSpec.describe CedarPolicy::Request do
     context "when the entities do not conform" do
       let(:owner) { "User::1" }
 
-      it { expect { subject }.to raise_error(CedarPolicy::EntitiesError, /entity deserialization/) }
+      it { expect { subject }.to raise_error(CedarPolicy::EntitiesError, /in attribute `owner` on `Image::"1"`/) }
+    end
+
+    context "when an entity does not have an attribute the schema requires" do
+      let(:data) { [{ uid: principal, attrs: {} }, { uid: resource, attrs: {} }] }
+
+      it { expect { subject }.to raise_error(CedarPolicy::EntitiesError, /`Image::"1"` to have attribute `owner`/) }
     end
 
     context "when the schema is not a Schema" do

@@ -406,7 +406,7 @@ RSpec.describe CedarPolicy::PolicySet do
     context "when a slot is left unfilled" do
       it do
         expect { policy_set.link("policy0", "policy0@responder", principal: agent) }
-          .to raise_error(CedarPolicy::PolicySetError)
+          .to raise_error(CedarPolicy::PolicySetError, /not provided as arguments: \?resource/)
       end
     end
 

@@ -61,7 +61,7 @@ RSpec.describe CedarPolicy::Policy do
     context "when the JSON is not a policy" do
       subject { described_class.from_json("{}") }
 
-      it { expect { subject }.to raise_error(CedarPolicy::ParseError) }
+      it { expect { subject }.to raise_error(CedarPolicy::ParseError, /missing field/) }
     end
 
     context "when the JSON is a template" do

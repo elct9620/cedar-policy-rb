@@ -1,4 +1,8 @@
-use crate::{error::CONTEXT_ERROR, json, stack::with_cedar_stack};
+use crate::{
+    error::{self, CONTEXT_ERROR},
+    json,
+    stack::with_cedar_stack,
+};
 use cedar_policy::{Context, EntityUid, Schema};
 use magnus::{value::ReprValue, Error, Ruby, TryConvert, Value};
 
@@ -32,7 +36,7 @@ impl ContextWrapper {
         ruby: &Ruby,
         schema: Option<(&Schema, &EntityUid)>,
     ) -> Result<Context, Error> {
-        with_cedar_stack(|| Context::from_json_str(&self.0, schema).map_err(|e| e.to_string()))
+        with_cedar_stack(|| Context::from_json_str(&self.0, schema).map_err(error::message))
             .map_err(|message| Error::new(ruby.get_inner(&CONTEXT_ERROR), message))
     }
 }

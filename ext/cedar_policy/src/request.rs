@@ -9,7 +9,7 @@ use std::convert::Into;
 use crate::{
     context::ContextWrapper,
     entity_uid::{to_euid_value, EntityUidWrapper},
-    error::REQUEST_VALIDATION_ERROR,
+    error::{self, REQUEST_VALIDATION_ERROR},
     schema::RSchema,
 };
 
@@ -41,7 +41,7 @@ impl RRequest {
         let context = context.parse(ruby, schema.map(|schema| (schema, &action)))?;
         Request::new(principal.into(), action, resource.into(), context, schema)
             .map(Self)
-            .map_err(|e| Error::new(ruby.get_inner(&REQUEST_VALIDATION_ERROR), e.to_string()))
+            .map_err(|e| Error::new(ruby.get_inner(&REQUEST_VALIDATION_ERROR), error::message(e)))
     }
 
     fn principal(&self) -> Option<Value> {

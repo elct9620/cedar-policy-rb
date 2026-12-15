@@ -10,7 +10,7 @@ use magnus::{
 use crate::{
     entities::ENTITIES,
     entity_uid::{to_euid_value, EntityUidWrapper},
-    error::{ENTITIES_ERROR, PARSE_ERROR, SCHEMA_ERROR},
+    error::{self, ENTITIES_ERROR, PARSE_ERROR, SCHEMA_ERROR},
     schema_fragment::RSchemaFragment,
     stack::with_parser_stack,
     utils::new_diagnostic,
@@ -40,14 +40,14 @@ impl RSchema {
                     schema,
                     warnings: warnings.collect(),
                 })
-                .map_err(|e| e.to_string())
+                .map_err(error::message)
         })
         .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
     // Cedar reports warnings only for the Cedar schema format.
     fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
-        with_parser_stack(|| Schema::from_json_str(&json).map_err(|e| e.to_string()))
+        with_parser_stack(|| Schema::from_json_str(&json).map_err(error::message))
             .map(|schema| Self {
                 schema,
                 warnings: Vec::new(),
@@ -64,7 +64,7 @@ impl RSchema {
 
         with_parser_stack(|| {
             Schema::from_schema_fragments(fragments.into_iter().map(SchemaFragment::from))
-                .map_err(|e| e.to_string())
+                .map_err(error::message)
         })
         .map(|schema| Self {
             schema,
@@ -183,7 +183,7 @@ impl RSchema {
         let actions = rb_self
             .schema
             .action_entities()
-            .map_err(|e| Error::new(ruby.get_inner(&ENTITIES_ERROR), e.to_string()))?;
+            .map_err(|e| Error::new(ruby.get_inner(&ENTITIES_ERROR), error::message(e)))?;
         let actions = ruby.ary_from_iter(actions.into_iter().map(EntityWrapper));
         ruby.get_inner(&ENTITIES).new_instance((actions,))
     }
@@ -191,7 +191,7 @@ impl RSchema {
 
 pub fn to_entity_type(ruby: &Ruby, name: &str) -> Result<EntityTypeName, Error> {
     name.parse::<EntityTypeName>()
-        .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+        .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), error::message(e)))
 }
 
 impl<'a> From<&'a RSchema> for &'a Schema {

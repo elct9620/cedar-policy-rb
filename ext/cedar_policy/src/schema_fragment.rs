@@ -10,7 +10,7 @@ use magnus::{
 use crate::{
     annotations::to_annotation_map,
     entity_uid::EntityUidWrapper,
-    error::{PARSE_ERROR, SCHEMA_ERROR},
+    error::{self, PARSE_ERROR, SCHEMA_ERROR},
     json,
     schema::{to_entity_type, SchemaWarningWrapper},
     stack::with_parser_stack,
@@ -30,14 +30,14 @@ impl RSchemaFragment {
                     fragment,
                     warnings: warnings.collect(),
                 })
-                .map_err(|e| e.to_string())
+                .map_err(error::message)
         })
         .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
     // Cedar reports warnings only for the Cedar schema format.
     fn from_json(ruby: &Ruby, json: String) -> Result<Self, Error> {
-        with_parser_stack(|| SchemaFragment::from_json_str(&json).map_err(|e| e.to_string()))
+        with_parser_stack(|| SchemaFragment::from_json_str(&json).map_err(error::message))
             .map(|fragment| Self {
                 fragment,
                 warnings: Vec::new(),
@@ -46,14 +46,13 @@ impl RSchemaFragment {
     }
 
     fn as_json(ruby: &Ruby, rb_self: &Self, _args: &[Value]) -> Result<Value, Error> {
-        let json =
-            with_parser_stack(|| rb_self.fragment.to_json_string().map_err(|e| e.to_string()))
-                .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))?;
+        let json = with_parser_stack(|| rb_self.fragment.to_json_string().map_err(error::message))
+            .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))?;
         json::load(ruby, &json)
     }
 
     fn to_cedar(ruby: &Ruby, rb_self: &Self) -> Result<String, Error> {
-        with_parser_stack(|| rb_self.fragment.to_cedarschema().map_err(|e| e.to_string()))
+        with_parser_stack(|| rb_self.fragment.to_cedarschema().map_err(error::message))
             .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
@@ -120,7 +119,7 @@ fn to_namespace(ruby: &Ruby, type_name: &EntityTypeName) -> Result<Option<Entity
     namespace
         .parse::<EntityNamespace>()
         .map(Some)
-        .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), e.to_string()))
+        .map_err(|e| Error::new(ruby.get_inner(&PARSE_ERROR), error::message(e)))
 }
 
 impl From<&RSchemaFragment> for SchemaFragment {

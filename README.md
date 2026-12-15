@@ -266,9 +266,7 @@ fragment.annotations_for(entity_type: "User") # => {"doc" => "A person who signs
 fragment.annotations_for(action: CedarPolicy::EntityUid.new("Action", "view")) # => {"doc" => "See an image"}, or nil
 ```
 
-The annotations stay with the fragment; the schema built from fragments has none.
-
-Write a fragment back as JSON by `#as_json` and `#to_json`, or as Cedar text by `#to_cedar`, which raises `CedarPolicy::SchemaError` where the text cannot stand for it, such as an entity type that takes its shape from a common type:
+Write a fragment back as JSON with `#as_json` and `#to_json`, or as Cedar text with `#to_cedar`, which raises `CedarPolicy::SchemaError` where the text cannot stand for it, such as an entity type that takes its shape from a common type:
 
 ```ruby
 fragment = CedarPolicy::SchemaFragment.new("entity Role; entity User in [Role];")
@@ -276,7 +274,7 @@ fragment.to_json # => {"":{"entityTypes":{"Role":{},"User":{"memberOfTypes":["Ro
 CedarPolicy::SchemaFragment.from_json(fragment.to_json).to_cedar # => "entity Role;\n\nentity User in [Role];\n"
 ```
 
-Only a fragment writes itself back; the schema built from fragments does not.
+The annotations and the written form stay with the fragment; the schema built from fragments has neither.
 
 ### Request
 

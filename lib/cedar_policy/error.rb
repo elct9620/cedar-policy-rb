@@ -8,7 +8,7 @@ module CedarPolicy
   # A policy, template, policy set, entity ID, entity type or duration that does not parse.
   class ParseError < Error; end
 
-  # A schema that does not parse or is not valid.
+  # A schema that does not parse, is not valid, or cannot be written as Cedar text.
   class SchemaError < Error; end
 
   # Entities that Cedar cannot read, or that do not conform to the schema.

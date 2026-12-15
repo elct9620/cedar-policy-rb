@@ -91,6 +91,91 @@ RSpec.describe CedarPolicy::SchemaFragment do
     end
   end
 
+  describe "#as_json" do
+    subject(:fragment) { CedarPolicy::SchemaFragment.new(text) }
+
+    it { expect(fragment.as_json[""]).to include("actions" => include("delete", "view")) }
+    it { expect(CedarPolicy::SchemaFragment.from_json(fragment.to_json).as_json).to eq(fragment.as_json) }
+    it { expect(JSON.parse(JSON.generate([fragment]))).to eq([fragment.as_json]) }
+
+    context "when the fragment is read from JSON" do
+      subject(:fragment) { CedarPolicy::SchemaFragment.from_json(json) }
+
+      let(:json) do
+        JSON.generate(
+          "" => {
+            entityTypes: { User: {} },
+            actions: { view: { appliesTo: { principalTypes: ["User"], resourceTypes: ["User"] } } }
+          }
+        )
+      end
+
+      it { expect(fragment.as_json).to eq(JSON.parse(json)) }
+    end
+
+    context "when the fragment is joined into a schema" do
+      subject do
+        fragment = CedarPolicy::SchemaFragment.new(text)
+        CedarPolicy::Schema.from_fragments([fragment])
+        fragment.as_json
+      end
+
+      it { is_expected.to eq(CedarPolicy::SchemaFragment.new(text).as_json) }
+    end
+  end
+
+  describe "#to_cedar" do
+    subject(:fragment) { CedarPolicy::SchemaFragment.from_json(json) }
+
+    let(:json) do
+      JSON.generate(
+        "" => {
+          entityTypes: { Role: {}, User: { memberOfTypes: ["Role"] } },
+          actions: { view: { appliesTo: { principalTypes: ["User"], resourceTypes: ["Role"] } } }
+        }
+      )
+    end
+
+    it do
+      expect(fragment.to_cedar).to eq(<<~SCHEMA)
+        entity Role;
+
+        entity User in [Role];
+
+        action "view" appliesTo {
+          principal: [User],
+          resource: [Role],
+          context: {}
+        };
+      SCHEMA
+    end
+
+    it { expect(CedarPolicy::SchemaFragment.new(fragment.to_cedar).as_json).to eq(fragment.as_json) }
+
+    context "when the fragment is read from Cedar text" do
+      subject(:fragment) { CedarPolicy::SchemaFragment.new(text) }
+
+      it { expect(CedarPolicy::SchemaFragment.new(fragment.to_cedar).as_json).to eq(fragment.as_json) }
+    end
+
+    context "when an entity type takes its shape from a common type" do
+      let(:json) do
+        JSON.generate(
+          "" => {
+            commonTypes: { Person: { type: "Record", attributes: {} } },
+            entityTypes: { User: { shape: { type: "Person" } } },
+            actions: {}
+          }
+        )
+      end
+
+      it do
+        expect { fragment.to_cedar }
+          .to raise_error(CedarPolicy::SchemaError, /cannot be converted to Cedar schema syntax: \[User\]/)
+      end
+    end
+  end
+
   describe "#entity_type_annotations" do
     subject { CedarPolicy::SchemaFragment.new(text).entity_type_annotations(entity_type) }
 

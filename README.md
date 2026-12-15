@@ -268,6 +268,16 @@ fragment.annotations_for(action: CedarPolicy::EntityUid.new("Action", "view")) #
 
 The annotations stay with the fragment; the schema built from fragments has none.
 
+Write a fragment back as JSON by `#as_json` and `#to_json`, or as Cedar text by `#to_cedar`, which raises `CedarPolicy::SchemaError` where the text cannot stand for it, such as an entity type that takes its shape from a common type:
+
+```ruby
+fragment = CedarPolicy::SchemaFragment.new("entity Role; entity User in [Role];")
+fragment.to_json # => {"":{"entityTypes":{"Role":{},"User":{"memberOfTypes":["Role"]}},"actions":{}}}
+CedarPolicy::SchemaFragment.from_json(fragment.to_json).to_cedar # => "entity Role;\n\nentity User in [Role];\n"
+```
+
+Only a fragment writes itself back; the schema built from fragments does not.
+
 ### Request
 
 Prepare the Entity's ID via `EntityUid` or an object with `#to_hash` method which returns a hash with `:type` and `:id` keys.

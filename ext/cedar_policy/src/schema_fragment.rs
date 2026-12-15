@@ -11,6 +11,7 @@ use crate::{
     annotations::to_annotation_map,
     entity_uid::EntityUidWrapper,
     error::{PARSE_ERROR, SCHEMA_ERROR},
+    json,
     schema::{to_entity_type, SchemaWarningWrapper},
     stack::with_parser_stack,
 };
@@ -41,6 +42,18 @@ impl RSchemaFragment {
                 fragment,
                 warnings: Vec::new(),
             })
+            .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
+    }
+
+    fn as_json(ruby: &Ruby, rb_self: &Self, _args: &[Value]) -> Result<Value, Error> {
+        let json =
+            with_parser_stack(|| rb_self.fragment.to_json_string().map_err(|e| e.to_string()))
+                .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))?;
+        json::load(ruby, &json)
+    }
+
+    fn to_cedar(ruby: &Ruby, rb_self: &Self) -> Result<String, Error> {
+        with_parser_stack(|| rb_self.fragment.to_cedarschema().map_err(|e| e.to_string()))
             .map_err(|message| Error::new(ruby.get_inner(&SCHEMA_ERROR), message))
     }
 
@@ -120,6 +133,9 @@ pub fn init(ruby: &Ruby, module: &RModule) -> Result<(), Error> {
     let class = module.define_class("SchemaFragment", ruby.class_object())?;
     class.define_singleton_method("new", function!(RSchemaFragment::new, 1))?;
     class.define_singleton_method("from_json", function!(RSchemaFragment::from_json, 1))?;
+    json::include_serializable(ruby, class)?;
+    class.define_method("as_json", method!(RSchemaFragment::as_json, -1))?;
+    class.define_method("to_cedar", method!(RSchemaFragment::to_cedar, 0))?;
     class.define_method("warnings", method!(RSchemaFragment::warnings, 0))?;
     class.define_method(
         "entity_type_annotations",

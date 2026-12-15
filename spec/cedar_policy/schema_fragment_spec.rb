@@ -56,6 +56,7 @@ RSpec.describe CedarPolicy::SchemaFragment do
       let(:text) { "entity User { a: #{"{ a: " * 200}Long#{" }" * 200} };" }
 
       it { expect(Fiber.new { fragment }.resume).to be_a(CedarPolicy::SchemaFragment) }
+      it { expect(fragment.as_json[""]).to include("entityTypes" => include("User")) }
     end
   end
 

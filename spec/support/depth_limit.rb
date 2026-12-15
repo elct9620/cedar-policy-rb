@@ -54,6 +54,10 @@ RSpec.shared_examples "a parser with the default depth limit" do
       .to raise_error(CedarPolicy::ParseError)
   end
 
+  it "writes a policy as deep as the default back as JSON" do
+    expect { parse.call(CedarPolicy::DEFAULT_DEPTH_LIMIT).as_json }.not_to raise_error
+  end
+
   it "parses a policy as deep as the default inside a Fiber" do
     expect { Fiber.new { parse_deepest.call }.resume }.not_to raise_error
   end

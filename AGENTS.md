@@ -20,7 +20,7 @@ Run `bin/setup` once after clone; it points git hooks to `.githooks/`.
 
 | When this changes | Also update |
 |---|---|
-| The public Ruby API | Usage in `README.md`; its signature in `sig/`, one file per class as in `lib/` |
+| The public Ruby API | Usage in `README.md`; its signature in `sig/`, one file per class, named as in `lib/` |
 | A roadmap item is done | Roadmap checkbox in `README.md` |
 | The Rust toolchain | `rust-toolchain.toml` only; the workflows read it |
 | The `cedar-policy` crate version | The integration-tests submodule to the matching `release/4.x` tag; then `rake integration:failure_list` |

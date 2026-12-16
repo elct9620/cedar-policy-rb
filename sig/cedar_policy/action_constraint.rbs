@@ -1,0 +1,11 @@
+module CedarPolicy
+  class ActionConstraint < Data
+    type operator = :any | :eq | :in
+
+    attr_reader operator: operator
+    attr_reader entities: Array[EntityUid]
+
+    def self.new: (operator: operator, entities: Array[EntityUid]) -> ActionConstraint
+                | (operator operator, Array[EntityUid] entities) -> ActionConstraint
+  end
+end

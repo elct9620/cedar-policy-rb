@@ -1,0 +1,11 @@
+module CedarPolicy
+  class Context
+    include JSONSerializable
+
+    @context: Hash[Symbol | String, untyped] | _ToHash[Symbol | String, untyped]
+
+    def initialize: (?Hash[Symbol | String, untyped] | _ToHash[Symbol | String, untyped] context) -> void
+
+    def to_hash: () -> Hash[Symbol | String, untyped]
+  end
+end

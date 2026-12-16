@@ -1,0 +1,6 @@
+module CedarPolicy
+  class ValidationError
+    attr_reader policy_id: String
+    attr_reader message: String
+  end
+end

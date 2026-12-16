@@ -1,0 +1,12 @@
+module CedarPolicy
+  class PrincipalConstraint < Data
+    type operator = :any | :eq | :in | :is | :is_in
+
+    attr_reader operator: operator
+    attr_reader entity_type: String?
+    attr_reader entity: EntityUid?
+
+    def self.new: (operator: operator, entity_type: String?, entity: EntityUid?) -> PrincipalConstraint
+                | (operator operator, String? entity_type, EntityUid? entity) -> PrincipalConstraint
+  end
+end

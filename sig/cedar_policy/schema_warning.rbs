@@ -1,0 +1,5 @@
+module CedarPolicy
+  class SchemaWarning
+    attr_reader message: String
+  end
+end

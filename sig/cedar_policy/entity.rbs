@@ -1,0 +1,36 @@
+module CedarPolicy
+  class Entity
+    include JSONSerializable
+
+    type uid = EntityUid | _ToHash[Symbol, _ToS]
+
+    type attributes = Hash[Symbol | String, untyped]
+
+    attr_reader uid: EntityUid
+    attr_reader attrs: attributes
+    attr_reader parents: Set[EntityUid]
+    attr_reader tags: attributes
+
+    def initialize: (
+      uid uid,
+      ?attrs: attributes,
+      ?parents: Array[uid],
+      ?tags: attributes
+    ) -> void
+
+    def eql?: (untyped other) -> bool
+
+    def hash: () -> Integer
+
+    def to_hash: () -> {
+      uid: EntityUid,
+      attrs: attributes,
+      parents: Array[EntityUid],
+      tags: attributes
+    }
+
+    private
+
+    def to_uid: (untyped value) -> EntityUid
+  end
+end

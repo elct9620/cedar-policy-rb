@@ -1,4 +1,7 @@
 module CedarPolicy
   VERSION: String
   # See the writing guide of rbs: https://github.com/ruby/rbs#guides
+
+  DEFAULT_DEPTH_LIMIT: Integer
+  SAFE_DEPTH_LIMIT: Integer
 end

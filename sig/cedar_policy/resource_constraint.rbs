@@ -1,0 +1,10 @@
+module CedarPolicy
+  class ResourceConstraint < Data
+    attr_reader operator: PrincipalConstraint::operator
+    attr_reader entity_type: String?
+    attr_reader entity: EntityUid?
+
+    def self.new: (operator: PrincipalConstraint::operator, entity_type: String?, entity: EntityUid?) -> ResourceConstraint
+                | (PrincipalConstraint::operator operator, String? entity_type, EntityUid? entity) -> ResourceConstraint
+  end
+end

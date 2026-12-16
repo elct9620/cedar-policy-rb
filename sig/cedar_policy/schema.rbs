@@ -1,0 +1,5 @@
+module CedarPolicy
+  class Schema
+    def initialize: (String source) -> void
+  end
+end

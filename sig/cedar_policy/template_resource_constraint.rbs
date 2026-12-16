@@ -1,0 +1,12 @@
+module CedarPolicy
+  class TemplateResourceConstraint < Data
+    attr_reader operator: PrincipalConstraint::operator
+    attr_reader entity_type: String?
+    attr_reader entity: EntityUid?
+
+    def self.new: (operator: PrincipalConstraint::operator, entity_type: String?, entity: EntityUid?) -> TemplateResourceConstraint
+                | (PrincipalConstraint::operator operator, String? entity_type, EntityUid? entity) -> TemplateResourceConstraint
+
+    def slot?: () -> bool
+  end
+end

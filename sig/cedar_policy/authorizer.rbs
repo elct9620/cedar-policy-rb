@@ -1,0 +1,11 @@
+module CedarPolicy
+  class Authorizer
+    type entities = Entities | Array[Entity | Hash[Symbol, untyped]]
+
+    def initialize: () -> void
+
+    def authorize: (Request request, PolicySet policy_set, entities entities) -> Response
+
+    def authorized?: (Request request, PolicySet policy_set, entities entities) -> bool
+  end
+end

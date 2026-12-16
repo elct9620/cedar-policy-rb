@@ -1,0 +1,22 @@
+module CedarPolicy
+  class Error < StandardError
+  end
+
+  class ParseError < Error
+  end
+
+  class SchemaError < Error
+  end
+
+  class EntitiesError < Error
+  end
+
+  class ContextError < Error
+  end
+
+  class RequestValidationError < Error
+  end
+
+  class PolicySetError < Error
+  end
+end

@@ -1,0 +1,19 @@
+module CedarPolicy
+  class Request
+    type uid = EntityUid | _ToHash[Symbol, String | Symbol]
+
+    def initialize: (
+      uid principal,
+      uid action,
+      uid resource,
+      Context | Hash[Symbol | String, untyped] | _ToHash[Symbol | String, untyped] context,
+      ?schema: Schema?
+    ) -> void
+
+    def principal: () -> EntityUid?
+
+    def action: () -> EntityUid?
+
+    def resource: () -> EntityUid?
+  end
+end

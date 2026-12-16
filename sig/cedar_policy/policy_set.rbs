@@ -1,0 +1,29 @@
+module CedarPolicy
+  class PolicySet
+    include Enumerable[Policy]
+    include JSONSerializable
+
+    def self.from_json: (String json, ?depth_limit: Integer?) -> PolicySet
+
+    def initialize: (?String source, ?depth_limit: Integer?) -> void
+
+    def as_json: (*untyped) -> Hash[String, JSONSerializable::json]
+
+    def to_cedar: () -> String?
+
+    def to_s: () -> String
+
+    def each: () { (Policy) -> void } -> self
+            | () -> Enumerator[Policy, self]
+
+    def add: (Policy policy) -> self
+
+    def remove: (String id) -> Policy
+
+    def empty?: () -> bool
+
+    def policy: (String id) -> Policy?
+
+    alias [] policy
+  end
+end

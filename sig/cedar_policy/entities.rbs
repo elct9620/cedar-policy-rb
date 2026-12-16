@@ -11,8 +11,8 @@ module CedarPolicy
 
     def initialize: (?Array[entity] entities, ?schema: Schema?) -> void
 
-    def each: () { (Entity) -> void } -> void
-            | () -> Enumerator[Entity, void]
+    def each: () { (Entity) -> void } -> self
+            | () -> Enumerator[Entity, self]
 
     def to_ary: () -> Array[Entity]
   end

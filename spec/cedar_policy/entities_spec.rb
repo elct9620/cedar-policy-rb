@@ -76,6 +76,12 @@ RSpec.describe CedarPolicy::Entities do
     it { expect { entities }.to raise_error(TypeError, /into Hash/) }
   end
 
+  describe "#each" do
+    subject(:entities) { CedarPolicy::Entities.new([CedarPolicy::Entity.new(CedarPolicy::EntityUid.new("User", 1))]) }
+
+    it { expect(entities.each { nil }).to be(entities) }
+  end
+
   describe "#to_ary" do
     let(:entity) { CedarPolicy::Entity.new(CedarPolicy::EntityUid.new("User", 1)) }
 

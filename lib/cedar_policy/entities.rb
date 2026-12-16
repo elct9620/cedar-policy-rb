@@ -22,6 +22,7 @@ module CedarPolicy
       return enum_for(:each) unless block_given?
 
       @entities.each(&)
+      self
     end
 
     def to_ary = @entities.to_a

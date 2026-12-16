@@ -1,0 +1,7 @@
+module CedarPolicy
+  class Diagnostics
+    def reason: () -> Array[String]
+
+    def errors: () -> Array[AuthorizationError]
+  end
+end

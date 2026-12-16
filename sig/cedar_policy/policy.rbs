@@ -1,0 +1,45 @@
+module CedarPolicy
+  class Policy
+    include JSONSerializable
+
+    def self.from_json: (String json, ?id: String?, ?depth_limit: Integer?) -> Policy
+
+    def initialize: (String source, ?id: String?, ?depth_limit: Integer?) -> void
+
+    def as_json: (*untyped) -> Hash[String, JSONSerializable::json]
+
+    def to_cedar: () -> String?
+
+    def to_s: () -> String
+
+    def id: () -> String
+
+    def annotations: () -> Hash[String, String]
+
+    def with_id: (String id) -> Policy
+
+    def template_id: () -> String?
+
+    def template_links: () -> Hash[Symbol, EntityUid]?
+
+    def static?: () -> bool
+
+    def effect: () -> (:permit | :forbid)
+
+    def permit?: () -> bool
+
+    def forbid?: () -> bool
+
+    def non_scope_constraint?: () -> bool
+
+    alias conditions? non_scope_constraint?
+
+    def entity_literals: () -> Array[EntityUid]
+
+    def principal_constraint: () -> PrincipalConstraint
+
+    def action_constraint: () -> ActionConstraint
+
+    def resource_constraint: () -> ResourceConstraint
+  end
+end

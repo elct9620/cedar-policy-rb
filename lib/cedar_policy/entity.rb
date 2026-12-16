@@ -38,7 +38,8 @@ module CedarPolicy
       return value if value.is_a?(EntityUid)
       raise ArgumentError, "no implicit conversion of #{value.class} into EntityUid" unless value.respond_to?(:to_hash)
 
-      EntityUid.new(*value.to_hash.values_at(:type, :id))
+      type_name, id = value.to_hash.values_at(:type, :id)
+      EntityUid.new(type_name, id)
     end
   end
 end

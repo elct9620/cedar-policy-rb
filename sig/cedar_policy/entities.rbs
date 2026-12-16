@@ -1,0 +1,19 @@
+module CedarPolicy
+  class Entities
+    include Enumerable[Entity]
+    include JSONSerializable
+
+    type entity = Entity | Hash[Symbol, untyped] | (Object & _ToHash[Symbol, untyped])
+
+    @entities: Set[Entity]
+
+    attr_reader schema: Schema?
+
+    def initialize: (?Array[entity] entities, ?schema: Schema?) -> void
+
+    def each: () { (Entity) -> void } -> void
+            | () -> Enumerator[Entity, void]
+
+    def to_ary: () -> Array[Entity]
+  end
+end

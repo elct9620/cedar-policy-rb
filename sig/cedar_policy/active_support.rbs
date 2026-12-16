@@ -1,0 +1,5 @@
+module CedarPolicy
+  module JSONSerializable
+    ACTIVE_SUPPORT_DURATION_MILLISECONDS: Hash[Symbol, Integer]
+  end
+end

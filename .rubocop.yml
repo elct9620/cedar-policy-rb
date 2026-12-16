@@ -13,3 +13,6 @@ Style/StringLiteralsInInterpolation:
 Metrics/BlockLength:
   Exclude:
     - 'spec/**/*'
+
+Style/DataInheritance:
+  Enabled: false

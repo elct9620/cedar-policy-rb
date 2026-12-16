@@ -1,0 +1,5 @@
+module CedarPolicy
+  def self.with_fresh_stack: [T] () { () -> T } -> T
+
+  private def self.fresh_stack?: () -> bool
+end

@@ -1,0 +1,5 @@
+module ActiveSupport
+  class Duration
+    def parts: () -> Hash[Symbol, Numeric]
+  end
+end

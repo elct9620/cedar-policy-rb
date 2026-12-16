@@ -86,7 +86,7 @@ jobs:
       # Rust links the C runtime statically on musl by default, which a cdylib cannot do
       RUSTFLAGS: -C target-feature=-crt-static
     steps:
-      - run: apk add --no-cache bash build-base clang-dev curl git
+      - run: apk add --no-cache bash build-base clang-dev curl git libffi-dev
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true

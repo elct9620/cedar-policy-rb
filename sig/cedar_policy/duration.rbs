@@ -1,0 +1,26 @@
+module CedarPolicy
+  class Duration
+    include JSONSerializable
+
+    @value: String
+    @milliseconds: Integer
+
+    def initialize: (_ToS value) -> void
+
+    def eql?: (untyped other) -> bool
+
+    alias == eql?
+
+    def hash: () -> Integer
+
+    def to_s: () -> String
+
+    def inspect: () -> String
+
+    def as_json: (*untyped) -> Hash[String, Hash[String, String]]
+
+    private
+
+    def milliseconds_of: (String text) -> Integer
+  end
+end

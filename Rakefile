@@ -9,6 +9,10 @@ require "rubocop/rake_task"
 
 RuboCop::RakeTask.new
 
+require "steep/rake_task"
+
+Steep::RakeTask.new
+
 require "rb_sys/extensiontask"
 
 task build: :compile
@@ -25,4 +29,4 @@ task :clippy do
   sh "cargo", "clippy", "--quiet", "--", "-D", "warnings"
 end
 
-task default: %i[compile spec rubocop clippy]
+task default: %i[compile spec rubocop steep clippy]

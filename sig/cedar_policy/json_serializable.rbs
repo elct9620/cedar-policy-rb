@@ -1,0 +1,11 @@
+module CedarPolicy
+  module JSONSerializable
+    type json = nil | bool | Integer | Float | String | Array[json] | Hash[String, json]
+
+    CONVERTERS: Hash[Module, ^(untyped) -> json]
+
+    def as_json: (*untyped) -> json
+
+    def to_json: (*untyped) -> String
+  end
+end

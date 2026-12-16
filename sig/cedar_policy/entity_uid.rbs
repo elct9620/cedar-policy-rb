@@ -1,0 +1,26 @@
+module CedarPolicy
+  class EntityUid
+    include JSONSerializable
+
+    attr_reader type_name: String
+    attr_reader id: String
+
+    def initialize: (_ToS type_name, _ToS id) -> void
+
+    def eql?: (untyped other) -> bool
+
+    alias == eql?
+
+    def hash: () -> Integer
+
+    def to_str: () -> String
+
+    alias to_s to_str
+
+    alias inspect to_str
+
+    def to_hash: () -> { type: String, id: String }
+
+    def as_json: (*untyped) -> Hash[String, Hash[String, String]]
+  end
+end

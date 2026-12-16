@@ -1,0 +1,11 @@
+module CedarPolicy
+  class Response
+    def decision: () -> (:allow | :deny)
+
+    def allow?: () -> bool
+
+    def deny?: () -> bool
+
+    def diagnostics: () -> Diagnostics
+  end
+end

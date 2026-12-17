@@ -2,6 +2,8 @@ module CedarPolicy
   class EntityUid
     include JSONSerializable
 
+    type input = EntityUid | _ToHash[Symbol, String | Symbol]
+
     attr_reader type_name: String
     attr_reader id: String
 

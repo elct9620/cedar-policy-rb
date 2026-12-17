@@ -1,0 +1,22 @@
+module CedarPolicy
+  class SchemaFragment
+    include JSONSerializable
+
+    def self.from_json: (String json) -> SchemaFragment
+
+    def initialize: (String source) -> void
+
+    def as_json: (*untyped) -> Hash[String, JSONSerializable::json]
+
+    def to_cedar: () -> String
+
+    def warnings: () -> Array[SchemaWarning]
+
+    def entity_type_annotations: (String entity_type) -> Hash[String, String]?
+
+    def action_annotations: (EntityUid::input action) -> Hash[String, String]?
+
+    def annotations_for: (entity_type: String) -> Hash[String, String]?
+                       | (action: EntityUid::input) -> Hash[String, String]?
+  end
+end

@@ -1,5 +1,41 @@
 module CedarPolicy
   class Schema
+    def self.from_json: (String json) -> Schema
+
+    def self.from_schema_fragments: (Array[SchemaFragment] fragments) -> Schema
+
+    alias self.from_fragments self.from_schema_fragments
+
     def initialize: (String source) -> void
+
+    def warnings: () -> Array[SchemaWarning]
+
+    def entity_types: () -> Array[String]
+
+    def actions: () -> Array[EntityUid]
+
+    def action_groups: () -> Array[EntityUid]
+
+    def principals: () -> Array[String]
+
+    def resources: () -> Array[String]
+
+    def principals_for_action: (EntityUid::input action) -> Array[String]?
+
+    def principals_for: (action: EntityUid::input) -> Array[String]?
+
+    def resources_for_action: (EntityUid::input action) -> Array[String]?
+
+    def resources_for: (action: EntityUid::input) -> Array[String]?
+
+    def actions_for_principal_and_resource: (String principal, String resource) -> Array[EntityUid]
+
+    def actions_for: (principal: String, resource: String) -> Array[EntityUid]
+
+    def ancestors: (String entity_type) -> Array[String]?
+
+    alias ancestors_of ancestors
+
+    def action_entities: () -> Entities
   end
 end

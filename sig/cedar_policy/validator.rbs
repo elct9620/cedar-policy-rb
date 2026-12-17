@@ -1,0 +1,9 @@
+module CedarPolicy
+  class Validator
+    type mode = :strict | :permissive
+
+    def initialize: (Schema schema) -> void
+
+    def validate: (PolicySet policy_set, ?mode: mode) -> ValidationResult
+  end
+end

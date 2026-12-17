@@ -1,0 +1,9 @@
+module CedarPolicy
+  class ValidationResult
+    def passed?: () -> bool
+
+    def errors: () -> Array[ValidationError]
+
+    def warnings: () -> Array[ValidationWarning]
+  end
+end

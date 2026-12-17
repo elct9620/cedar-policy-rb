@@ -4,6 +4,6 @@ module CedarPolicy
 
     def initialize: (Schema schema) -> void
 
-    def validate: (PolicySet policy_set, ?mode: mode) -> ValidationResult
+    def validate: (PolicySet policy_set, ?mode: mode?) -> ValidationResult
   end
 end

@@ -22,8 +22,9 @@ impl RValidator {
     fn validate(ruby: &Ruby, rb_self: &Self, args: &[Value]) -> Result<RValidationResult, Error> {
         let args = scan_args::<(&RPolicySet,), (), (), (), RHash, ()>(args)?;
         let (policy_set,) = args.required;
-        let kwargs = get_kwargs::<_, (), (Option<Symbol>,), ()>(args.keywords, &[], &["mode"])?;
-        let mode = match kwargs.optional.0 {
+        let kwargs =
+            get_kwargs::<_, (), (Option<Option<Symbol>>,), ()>(args.keywords, &[], &["mode"])?;
+        let mode = match kwargs.optional.0.flatten() {
             Some(mode) => to_mode(ruby, mode)?,
             None => ValidationMode::Strict,
         };

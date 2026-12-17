@@ -66,6 +66,12 @@ RSpec.describe CedarPolicy::Validator do
 
       it { is_expected.to be_passed }
     end
+
+    context "with a nil mode" do
+      subject(:result) { validator.validate(CedarPolicy::PolicySet.new(policy), mode: nil) }
+
+      it { is_expected.not_to be_passed }
+    end
   end
 
   context "when a template is ill typed" do

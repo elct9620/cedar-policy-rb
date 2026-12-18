@@ -1,0 +1,37 @@
+module CedarPolicy
+  class Template
+    include JSONSerializable
+
+    def self.from_json: (String json, ?id: String?, ?depth_limit: Integer?) -> Template
+
+    def initialize: (String source, ?id: String?, ?depth_limit: Integer?) -> void
+
+    def as_json: (*untyped) -> Hash[String, JSONSerializable::json]
+
+    def to_cedar: () -> String
+
+    alias to_s to_cedar
+
+    def id: () -> String
+
+    def annotations: () -> Hash[String, String]
+
+    def with_id: (String id) -> Template
+
+    def effect: () -> (:permit | :forbid)
+
+    def permit?: () -> bool
+
+    def forbid?: () -> bool
+
+    def non_scope_constraint?: () -> bool
+
+    alias conditions? non_scope_constraint?
+
+    def principal_constraint: () -> TemplatePrincipalConstraint
+
+    def action_constraint: () -> ActionConstraint
+
+    def resource_constraint: () -> TemplateResourceConstraint
+  end
+end

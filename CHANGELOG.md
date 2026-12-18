@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.14.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.13.0...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* list the actions of a Schema with the groups they are in ([#182](https://github.com/elct9620/cedar-policy-rb/issues/182)) ([3f8453d](https://github.com/elct9620/cedar-policy-rb/commit/3f8453dfccbc0b9443c2d4222e64253e72782837))
+* read a Schema split across files ([#184](https://github.com/elct9620/cedar-policy-rb/issues/184)) ([f80b0bf](https://github.com/elct9620/cedar-policy-rb/commit/f80b0bfd1da982ff6d90a54fd007e14de44e46ae))
+* read the annotations of entity types and actions in a schema fragment ([#185](https://github.com/elct9620/cedar-policy-rb/issues/185)) ([fd418ac](https://github.com/elct9620/cedar-policy-rb/commit/fd418ac79f6a339fd7323bb1dba49e059ec07383))
+* ship the RBS signatures of schemas and validation ([#194](https://github.com/elct9620/cedar-policy-rb/issues/194)) ([6334b08](https://github.com/elct9620/cedar-policy-rb/commit/6334b085357f85b6ec74f266881a06715b24578e))
+* ship the RBS signatures of templates ([#195](https://github.com/elct9620/cedar-policy-rb/issues/195)) ([ef2e81d](https://github.com/elct9620/cedar-policy-rb/commit/ef2e81ddce65d56326c06f8ea8fa0329b357a798))
+* ship the RBS signatures of the classes that authorize a request ([#193](https://github.com/elct9620/cedar-policy-rb/issues/193)) ([93dced9](https://github.com/elct9620/cedar-policy-rb/commit/93dced9e656b5138e8ee97fe84177081df00dfb9))
+* write a schema fragment back as JSON or Cedar text ([#186](https://github.com/elct9620/cedar-policy-rb/issues/186)) ([8befa27](https://github.com/elct9620/cedar-policy-rb/commit/8befa270ed6ea9566a4522448173265e95acf969))
+
+
+### Bug Fixes
+
+* declare the class methods Data gives the scope constraints ([38aa27d](https://github.com/elct9620/cedar-policy-rb/commit/38aa27ddb57e69b70f3070260556a4daceb2ff33))
+* keep the causes of a Cedar error in its message ([#187](https://github.com/elct9620/cedar-policy-rb/issues/187)) ([ccbfa86](https://github.com/elct9620/cedar-policy-rb/commit/ccbfa86a2230db5acefb61b3be204d1b3902cb7f))
+* keep the dev-only RBS stubs out of the gem ([60656af](https://github.com/elct9620/cedar-policy-rb/commit/60656afbae71b66e86faf12b72c32369177824ca))
+* read a nil mode as the default when validating ([1547741](https://github.com/elct9620/cedar-policy-rb/commit/154774152a08ff3365054b37ccbe3b98d3dadee9))
+* read the JSON Cedar writes back however deep it nests ([b4c0f38](https://github.com/elct9620/cedar-policy-rb/commit/b4c0f3876c9be4793b5dbeb6036ca884fbdaee3c))
+* return the Entities from #each ([89e5f8a](https://github.com/elct9620/cedar-policy-rb/commit/89e5f8a2033e698fd8421bbaa9485ab309505db9))
+
 ## [0.13.0](https://github.com/elct9620/cedar-policy-rb/compare/v0.12.1...v0.13.0) (2026-12-11)
 
 

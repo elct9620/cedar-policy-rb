@@ -6,5 +6,10 @@ module CedarPolicy
 
     def self.new: (operator: PrincipalConstraint::operator, entity_type: String?, entity: EntityUid?) -> ResourceConstraint
                 | (PrincipalConstraint::operator operator, String? entity_type, EntityUid? entity) -> ResourceConstraint
+
+    def self.[]: (operator: PrincipalConstraint::operator, entity_type: String?, entity: EntityUid?) -> ResourceConstraint
+               | (PrincipalConstraint::operator operator, String? entity_type, EntityUid? entity) -> ResourceConstraint
+
+    def self.members: () -> [:operator, :entity_type, :entity]
   end
 end

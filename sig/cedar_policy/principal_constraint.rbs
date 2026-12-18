@@ -8,5 +8,10 @@ module CedarPolicy
 
     def self.new: (operator: operator, entity_type: String?, entity: EntityUid?) -> PrincipalConstraint
                 | (operator operator, String? entity_type, EntityUid? entity) -> PrincipalConstraint
+
+    def self.[]: (operator: operator, entity_type: String?, entity: EntityUid?) -> PrincipalConstraint
+               | (operator operator, String? entity_type, EntityUid? entity) -> PrincipalConstraint
+
+    def self.members: () -> [:operator, :entity_type, :entity]
   end
 end

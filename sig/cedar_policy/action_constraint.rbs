@@ -7,5 +7,10 @@ module CedarPolicy
 
     def self.new: (operator: operator, entities: Array[EntityUid]) -> ActionConstraint
                 | (operator operator, Array[EntityUid] entities) -> ActionConstraint
+
+    def self.[]: (operator: operator, entities: Array[EntityUid]) -> ActionConstraint
+               | (operator operator, Array[EntityUid] entities) -> ActionConstraint
+
+    def self.members: () -> [:operator, :entities]
   end
 end

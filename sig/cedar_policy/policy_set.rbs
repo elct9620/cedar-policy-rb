@@ -25,5 +25,17 @@ module CedarPolicy
     def policy: (String id) -> Policy?
 
     alias [] policy
+
+    def add_template: (Template template) -> self
+
+    def remove_template: (String id) -> Template
+
+    def templates: () -> Array[Template]
+
+    def template: (String id) -> Template?
+
+    def link: (String template_id, String new_id, ?principal: EntityUid::input?, ?resource: EntityUid::input?) -> self
+
+    def unlink: (String id) -> Policy
   end
 end

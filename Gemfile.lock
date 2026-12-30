@@ -99,7 +99,7 @@ GEM
       racc
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     steep (2.2.0)
       concurrent-ruby (>= 1.1.10)
       csv (>= 3.0.9)
@@ -140,7 +140,7 @@ DEPENDENCIES
   rb_sys (~> 0.9.130)
   rspec (~> 3.13)
   rubocop (~> 1.93)
-  simplecov (~> 1.3.2)
+  simplecov (~> 1.3.3)
   steep (~> 2.1)
 
 BUNDLED WITH

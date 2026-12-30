@@ -18,4 +18,4 @@ gem "rubocop", "~> 1.93"
 
 gem "steep", "~> 2.1", require: false
 
-gem "simplecov", "~> 1.3.2"
+gem "simplecov", "~> 1.3.3"
